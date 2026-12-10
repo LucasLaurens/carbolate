@@ -4,7 +4,7 @@ import type { SobrietyColor } from "../../../carbon/sobriety";
 import { buildWeekBars } from "./weekBars";
 import type { WeekBar } from "./weekBars";
 import { computeWeeklyChange } from "./weeklyChange";
-import { formatCo2 } from "./utils";
+import { formatCo2, formatShortDate } from "../../../i18n/format";
 
 /**
  * Written out rather than built from the colour name: Tailwind compiles the
@@ -41,12 +41,11 @@ const IN_PROGRESS_STYLE = {
 const computeBarHeightPx = (heightPercent: number): number =>
   Math.round((heightPercent / 100) * TRACK_HEIGHT_PX);
 
-function describeBar(bar: WeekBar, t: Translations): string {
-  if (!bar.measured) return t.history.noMeasure(bar.date);
-  const grams = formatCo2(bar.totalCo2);
-  return bar.isToday
-    ? t.history.todayTooltip(bar.date, grams)
-    : t.history.barTooltip(bar.date, grams);
+function describeBar(bar: WeekBar, language: Language, t: Translations): string {
+  const date = formatShortDate(bar.date, language);
+  if (!bar.measured) return t.history.noMeasure(date);
+  const grams = formatCo2(bar.totalCo2, language);
+  return bar.isToday ? t.history.todayTooltip(date, grams) : t.history.barTooltip(date, grams);
 }
 
 type Props = {
@@ -94,7 +93,15 @@ function WeeklyChangeRow({ days, today, t }: Pick<Props, "days" | "today" | "t">
 }
 
 /** The track, the value above the bar and the weekday under it: the same for a button or an inert day. */
-function BarBody({ bar, isSelected }: { bar: WeekBar; isSelected: boolean }) {
+function BarBody({
+  bar,
+  isSelected,
+  language,
+}: {
+  bar: WeekBar;
+  isSelected: boolean;
+  language: Language;
+}) {
   return (
     <>
       {/* The top padding is the room the tallest bar's value needs. */}
@@ -106,7 +113,7 @@ function BarBody({ bar, isSelected }: { bar: WeekBar; isSelected: boolean }) {
                 className="absolute inset-x-0 text-center text-[10px] font-semibold text-stone-600 leading-none tabular-nums"
                 style={{ bottom: computeBarHeightPx(bar.heightPercent) + VALUE_GAP_PX }}
               >
-                {formatCo2(bar.totalCo2)}
+                {formatCo2(bar.totalCo2, language)}
               </span>
               <div
                 className={`absolute inset-x-0 bottom-0 rounded-t transition-opacity group-hover:opacity-80 motion-reduce:transition-none ${BAR_CLASS[bar.color]} ${
@@ -145,7 +152,7 @@ export function WeekChart({ days, today, selectedDate, onSelect, language, t }: 
       </h2>
       <div className="flex justify-between gap-1">
         {bars.map((bar) => {
-          const name = describeBar(bar, t);
+          const name = describeBar(bar, language, t);
           const isSelected = bar.date === selectedDate;
           if (!bar.measured) {
             return (
@@ -156,7 +163,7 @@ export function WeekChart({ days, today, selectedDate, onSelect, language, t }: 
                 title={name}
                 className={COLUMN_CLASS}
               >
-                <BarBody bar={bar} isSelected={false} />
+                <BarBody bar={bar} isSelected={false} language={language} />
               </div>
             );
           }
@@ -170,7 +177,7 @@ export function WeekChart({ days, today, selectedDate, onSelect, language, t }: 
               onClick={() => onSelect(bar.date)}
               className={`${COLUMN_CLASS} group cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2`}
             >
-              <BarBody bar={bar} isSelected={isSelected} />
+              <BarBody bar={bar} isSelected={isSelected} language={language} />
             </button>
           );
         })}

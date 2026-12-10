@@ -1,6 +1,5 @@
 import {
   COLOR_CLASSES,
-  formatCo2,
   getCarbonLevel,
   getCarbonEquivalence,
   getWorldComparisonLabel,
@@ -8,7 +7,8 @@ import {
 import type { StatColor } from "./types";
 import type { CarbonEstimate } from "../../../carbon/types";
 import type { Metrics } from "../../../session/types";
-import type { Translations } from "../../../i18n/types";
+import type { Language, Translations } from "../../../i18n/types";
+import { formatCo2, formatInteger, formatOneDecimal, joinUnit } from "../../../i18n/format";
 
 type StatCardProps = {
   value: string;
@@ -54,14 +54,21 @@ function StatCard({ value, label, note, color, badge, sub, sub2 }: StatCardProps
 type MetricsStripProps = {
   loadCount: number;
   totalMetrics: Metrics;
+  language: Language;
   t: Translations;
 };
 
-function MetricsStrip({ loadCount, totalMetrics, t }: MetricsStripProps) {
+function MetricsStrip({ loadCount, totalMetrics, language, t }: MetricsStripProps) {
   const items = [
-    { value: String(loadCount), label: t.stats.pageLoads },
-    { value: String(totalMetrics.requestCount), label: t.stats.requests },
-    { value: `${totalMetrics.totalResourceSize.toFixed(1)} MB`, label: t.stats.data },
+    { value: formatInteger(loadCount, language), label: t.stats.pageLoads },
+    { value: formatInteger(totalMetrics.requestCount, language), label: t.stats.requests },
+    {
+      value: joinUnit(
+        formatOneDecimal(totalMetrics.totalResourceSize, language),
+        t.units.megabytes,
+      ),
+      label: t.stats.data,
+    },
   ];
 
   return (
@@ -86,13 +93,21 @@ function MetricsStrip({ loadCount, totalMetrics, t }: MetricsStripProps) {
  * apart from the footprint: it is what browsing *would* have cost, never a
  * deduction from what it did cost.
  */
-function AvoidedRow({ avoidedCo2, t }: { avoidedCo2: number; t: Translations }) {
+function AvoidedRow({
+  avoidedCo2,
+  language,
+  t,
+}: {
+  avoidedCo2: number;
+  language: Language;
+  t: Translations;
+}) {
   if (avoidedCo2 === 0) return null;
 
   return (
     <div className="flex items-baseline justify-center gap-1.5 bg-white border border-stone-200 rounded-xl py-2.5">
       <span className="text-sm font-bold text-green-700 tabular-nums">
-        −{formatCo2(avoidedCo2)}g
+        −{joinUnit(formatCo2(avoidedCo2, language), "g")}
       </span>
       <span className="text-[10px] text-stone-500">{t.stats.avoided}</span>
     </div>
@@ -106,13 +121,24 @@ function AvoidedRow({ avoidedCo2, t }: { avoidedCo2: number; t: Translations }) 
  * byte share would quietly flatter the most closed trackers.
  * See docs/decisions/2026-09-15-poids-tiers.md
  */
-function ThirdPartyRow({ totalMetrics, t }: { totalMetrics: Metrics; t: Translations }) {
+function ThirdPartyRow({
+  totalMetrics,
+  language,
+  t,
+}: {
+  totalMetrics: Metrics;
+  language: Language;
+  t: Translations;
+}) {
   if (totalMetrics.thirdPartyRequests === 0) return null;
 
   return (
     <div className="flex items-baseline justify-center gap-1.5 bg-white border border-stone-200 rounded-xl py-2.5">
       <span className="text-[11px] text-stone-500">
-        {t.stats.thirdParty(totalMetrics.thirdPartyRequests, totalMetrics.requestCount)}
+        {t.stats.thirdParty(
+          formatInteger(totalMetrics.thirdPartyRequests, language),
+          formatInteger(totalMetrics.requestCount, language),
+        )}
       </span>
     </div>
   );
@@ -124,26 +150,34 @@ type StatsGridProps = {
   note: string;
   totalMetrics: Metrics;
   loadCount: number;
+  language: Language;
   t: Translations;
 };
 
-export function StatsGrid({ totalCarbon, note, totalMetrics, loadCount, t }: StatsGridProps) {
+export function StatsGrid({
+  totalCarbon,
+  note,
+  totalMetrics,
+  loadCount,
+  language,
+  t,
+}: StatsGridProps) {
   const level = getCarbonLevel(totalCarbon.totalCo2);
 
   return (
     <div className="flex flex-col gap-2.5">
       <StatCard
-        value={`${formatCo2(totalCarbon.totalCo2)}g`}
+        value={joinUnit(formatCo2(totalCarbon.totalCo2, language), "g")}
         label={t.stats.co2}
         note={note}
         color={level.color}
         badge={{ emoji: level.badge, name: t.sobrietyLevels[level.level] }}
-        sub={getCarbonEquivalence(totalCarbon.totalCo2, t.equivalences)}
+        sub={getCarbonEquivalence(totalCarbon.totalCo2, t.equivalences, language)}
         sub2={getWorldComparisonLabel(totalCarbon.totalCo2, t.worldComparison)}
       />
-      <MetricsStrip loadCount={loadCount} totalMetrics={totalMetrics} t={t} />
-      <ThirdPartyRow totalMetrics={totalMetrics} t={t} />
-      <AvoidedRow avoidedCo2={totalCarbon.avoidedCo2} t={t} />
+      <MetricsStrip loadCount={loadCount} totalMetrics={totalMetrics} language={language} t={t} />
+      <ThirdPartyRow totalMetrics={totalMetrics} language={language} t={t} />
+      <AvoidedRow avoidedCo2={totalCarbon.avoidedCo2} language={language} t={t} />
     </div>
   );
 }

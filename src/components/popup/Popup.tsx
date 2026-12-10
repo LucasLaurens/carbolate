@@ -188,14 +188,16 @@ export default class Popup extends Component<Props, State> {
               <img src="/assets/icons/icon-32.png" alt="" width={16} height={16} />
               Carbolate
             </h1>
-            <nav className="flex -mb-px">
+            {/* Each tab as wide as its label, spread edge to edge: equal thirds left
+                "AUJOURD'HUI" 5px of its 96 and uneven gaps between the French labels. */}
+            <nav className="flex justify-between -mb-px">
               {NAV_ORDER.map((v) => (
                 <button
                   key={v}
                   type="button"
                   onClick={() => this.setView(v)}
                   aria-current={view === v ? "page" : undefined}
-                  className={`flex-1 py-2.5 text-[11px] font-semibold uppercase tracking-widest border-b-2 transition-colors cursor-pointer ${
+                  className={`py-2.5 text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                     view === v
                       ? "border-green-600 text-green-700"
                       : "border-transparent text-stone-500 hover:text-stone-700"

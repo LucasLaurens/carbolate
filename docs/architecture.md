@@ -41,7 +41,7 @@ src/
 │       │   ├── WeekChart.tsx       # Seven day bars, measured days are buttons — absent below two stored days
 │       │   ├── daySelection.ts     # Which day the view shows: follow today, or a pinned past day
 │       │   └── weekBars.ts         # buildWeekBars() — the pure series behind WeekChart
-│       │   └── utils.ts            # Presentation only: colours, badges, formatCo2(), aggregateDomains()
+│       │   └── utils.ts            # Presentation only: colours, badges, equivalences, aggregateDomains()
 │       ├── SettingsView.tsx        # Preferences form
 │       └── PrivacyView.tsx         # The privacy policy in the panel — one <details> per section
 │
@@ -76,6 +76,7 @@ src/
 ├── i18n/
 │   ├── types.ts                    # Language, Translations — keyed by SobrietyLevel / WorldComparison
 │   ├── index.ts                    # getTranslations(lang) — language registry
+│   ├── format.ts                   # LOCALE, formatCo2/Integer/OneDecimal, formatShortDate, joinUnit — Intl only
 │   ├── en.ts                       # English translations
 │   └── fr.ts                       # French translations
 │
