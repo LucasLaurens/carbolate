@@ -29,6 +29,12 @@ export const formatInteger = (value: number, language: Language): string =>
 export const formatOneDecimal = (value: number, language: Language): string =>
   formatFixed(value, 1, language);
 
+/** A share between 0 and 1, as a whole percentage in the language's notation. O(1). */
+export const formatPercent = (ratio: number, language: Language): string =>
+  new Intl.NumberFormat(LOCALE[language], { style: "percent", maximumFractionDigits: 0 }).format(
+    ratio,
+  );
+
 /** A no-break space, so a narrow column never wraps the unit away from its number. O(1). */
 export const joinUnit = (value: string, unit: string): string => `${value}${NBSP}${unit}`;
 

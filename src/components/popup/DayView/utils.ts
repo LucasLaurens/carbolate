@@ -1,7 +1,7 @@
 import type { PageVisit } from "../../../session/types";
 import type { StatColor, DomainData } from "./types";
 import type { EquivalenceTranslations, WorldComparisonTranslations } from "../../../i18n/types";
-import type { SobrietyLevel } from "../../../carbon/sobriety";
+import type { SobrietyColor, SobrietyLevel } from "../../../carbon/sobriety";
 import { SOBRIETY_COLOR, gradeSobrietyLevel } from "../../../carbon/sobriety";
 import { compareToDailyReference } from "../../../carbon/worldComparison";
 import type { Language } from "../../../i18n/types";
@@ -59,6 +59,18 @@ export const COLOR_CLASSES: Record<
     badge: "bg-blue-100 text-blue-800",
     border: "border-blue-200",
   },
+};
+
+/**
+ * Written out rather than built from the colour name: Tailwind compiles the
+ * stylesheet from the class names it can **read** in the sources, so a class
+ * assembled at runtime has no rule behind it and paints nothing.
+ */
+export const SOBRIETY_FILL_CLASS: Record<SobrietyColor, string> = {
+  green: "bg-green-500",
+  yellow: "bg-yellow-500",
+  orange: "bg-orange-500",
+  red: "bg-red-500",
 };
 
 /**

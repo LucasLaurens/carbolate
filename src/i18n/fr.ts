@@ -8,10 +8,15 @@ export const fr: Translations = {
     data: "Données transférées",
     requests: "Requêtes",
     pageLoads: "Chargements de page",
-    running: "Compteur en cours, remis à zéro à minuit",
-    thirdParty: (third: string, total: string) =>
-      `${third} des ${total} requêtes viennent de tiers`,
-    avoided: "évités par le cache",
+    running: "Total du jour, en direct",
+    thirdPartyShare: "des requêtes viennent de tiers",
+    thirdPartyDetail: (third: string, total: string) => `${third} sur ${total} requêtes`,
+    worldReference: (grams: string) =>
+      `Moyenne d'un internaute : ≈ ${grams} de CO₂ par jour de navigation (ADEME 2023, Shift Project 2022)`,
+    sobrietyScale: (position: number, count: number, thresholds: string) =>
+      `Niveau ${position} sur ${count} : ${thresholds}`,
+    avoided: "épargnés grâce au cache",
+    avoidedHint: "Ce que ces pages auraient coûté sans le cache du navigateur",
     dayComplete: "Journée terminée",
   },
   units: { megabytes: "Mo" },
@@ -51,11 +56,11 @@ export const fr: Translations = {
     flight: (km) => `≈ ${km}\u00A0km en avion`,
   },
   worldComparison: {
-    wellBelow: "bien en dessous de la moyenne journalière",
-    below: "en dessous de la moyenne journalière",
-    around: "autour de la moyenne journalière",
-    above: "au-dessus de la moyenne journalière",
-    wellAbove: "bien au-dessus de la moyenne journalière",
+    wellBelow: "bien en dessous de la moyenne d'un internaute",
+    below: "en dessous de la moyenne d'un internaute",
+    around: "autour de la moyenne d'un internaute",
+    above: "au-dessus de la moyenne d'un internaute",
+    wellAbove: "bien au-dessus de la moyenne d'un internaute",
   },
   settings: {
     saved: "Enregistré",

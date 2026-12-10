@@ -8,10 +8,15 @@ export const en: Translations = {
     data: "Data transferred",
     requests: "Requests",
     pageLoads: "Page loads",
-    running: "Running total, resets at midnight",
-    thirdParty: (third: string, total: string) =>
-      `${third} of ${total} requests come from third parties`,
-    avoided: "avoided by the cache",
+    running: "Today so far, live",
+    thirdPartyShare: "of requests come from third parties",
+    thirdPartyDetail: (third: string, total: string) => `${third} of ${total} requests`,
+    worldReference: (grams: string) =>
+      `Average internet user: ≈ ${grams} of CO₂ per day of browsing (ADEME 2023, Shift Project 2022)`,
+    sobrietyScale: (position: number, count: number, thresholds: string) =>
+      `Level ${position} of ${count}: ${thresholds}`,
+    avoided: "spared by the cache",
+    avoidedHint: "What these pages would have cost without the browser cache",
     dayComplete: "Day complete",
   },
   units: { megabytes: "MB" },
@@ -51,11 +56,11 @@ export const en: Translations = {
     flight: (km) => `≈ ${km}\u00A0km by plane`,
   },
   worldComparison: {
-    wellBelow: "well below the daily average",
-    below: "below the daily average",
-    around: "around the daily average",
-    above: "above the daily average",
-    wellAbove: "well above the daily average",
+    wellBelow: "well below an average internet user's day",
+    below: "below an average internet user's day",
+    around: "around an average internet user's day",
+    above: "above an average internet user's day",
+    wellAbove: "well above an average internet user's day",
   },
   settings: {
     saved: "Saved",

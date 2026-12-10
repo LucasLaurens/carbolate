@@ -15,7 +15,11 @@ export type SobrietyLevel = "sober" | "moderate" | "intensive" | "excessive";
  * the comparison could contradict each other on screen.
  * See docs/decisions/2026-08-05-niveaux-sobriete-et-reference-mondiale.md
  */
-const BANDS: ReadonlyArray<{ readonly upTo: number; readonly level: SobrietyLevel }> = [
+/** Upper edge of every grade but the last, lightest first: what the panel's scale spells out. */
+export const SOBRIETY_BANDS: ReadonlyArray<{
+  readonly upTo: number;
+  readonly level: SobrietyLevel;
+}> = [
   { upTo: DAILY_BROWSING_REFERENCE_G_CO2 * SOBRIETY_MULTIPLIERS.sober, level: "sober" },
   { upTo: DAILY_BROWSING_REFERENCE_G_CO2 * SOBRIETY_MULTIPLIERS.moderate, level: "moderate" },
   { upTo: DAILY_BROWSING_REFERENCE_G_CO2 * SOBRIETY_MULTIPLIERS.intensive, level: "intensive" },
@@ -39,6 +43,6 @@ export const SOBRIETY_COLOR: Record<SobrietyLevel, SobrietyColor> = {
 
 /** O(1) time and space — three comparisons at most. */
 export function gradeSobrietyLevel(totalCo2: number): SobrietyLevel {
-  const band = BANDS.find(({ upTo }) => totalCo2 < upTo);
+  const band = SOBRIETY_BANDS.find(({ upTo }) => totalCo2 < upTo);
   return band === undefined ? "excessive" : band.level;
 }

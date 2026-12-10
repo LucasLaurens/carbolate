@@ -1,5 +1,6 @@
 import {
   COLOR_CLASSES,
+  SOBRIETY_FILL_CLASS,
   getCarbonLevel,
   getCarbonEquivalence,
   getWorldComparisonLabel,
@@ -8,7 +9,54 @@ import type { StatColor } from "./types";
 import type { CarbonEstimate } from "../../../carbon/types";
 import type { Metrics } from "../../../session/types";
 import type { Language, Translations } from "../../../i18n/types";
-import { formatCo2, formatInteger, formatOneDecimal, joinUnit } from "../../../i18n/format";
+import {
+  formatCo2,
+  formatInteger,
+  formatOneDecimal,
+  formatPercent,
+  joinUnit,
+} from "../../../i18n/format";
+import { SOBRIETY_BANDS, SOBRIETY_COLOR } from "../../../carbon/sobriety";
+import type { SobrietyLevel } from "../../../carbon/sobriety";
+import { DAILY_BROWSING_REFERENCE_G_CO2 } from "../../../carbon/constants";
+
+const LEVELS: readonly SobrietyLevel[] = [...SOBRIETY_BANDS.map(({ level }) => level), "excessive"];
+
+/**
+ * The four grades under the badge, the day's one lit: a grade alone said neither
+ * how far the next one was nor that there were four. Thresholds in the label,
+ * for the screen reader and the hover title. O(1): four grades.
+ */
+function SobrietyScale({
+  level,
+  language,
+  t,
+}: {
+  level: SobrietyLevel;
+  language: Language;
+  t: Translations;
+}) {
+  const grams = (value: number): string => joinUnit(formatInteger(value, language), "g");
+  const last = SOBRIETY_BANDS[SOBRIETY_BANDS.length - 1];
+  const thresholds = [
+    ...SOBRIETY_BANDS.map(({ upTo, level: band }) => `${t.sobrietyLevels[band]} < ${grams(upTo)}`),
+    `${t.sobrietyLevels.excessive} ≥ ${grams(last.upTo)}`,
+  ].join(" · ");
+  const label = t.stats.sobrietyScale(LEVELS.indexOf(level) + 1, LEVELS.length, thresholds);
+
+  return (
+    <div role="img" aria-label={label} title={label} className="flex justify-center gap-1 mb-3">
+      {LEVELS.map((each) => (
+        <span
+          key={each}
+          className={`h-1 w-5 rounded-full ${SOBRIETY_FILL_CLASS[SOBRIETY_COLOR[each]]} ${
+            each === level ? "" : "opacity-25"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
 
 type StatCardProps = {
   value: string;
@@ -18,9 +66,22 @@ type StatCardProps = {
   badge?: { emoji: string; name: string };
   sub?: string;
   sub2?: string;
+  /** What `sub2` is measured against, read out and shown on hover. */
+  sub2Detail: string;
+  scale: React.ReactNode;
 };
 
-function StatCard({ value, label, note, color, badge, sub, sub2 }: StatCardProps) {
+function StatCard({
+  value,
+  label,
+  note,
+  color,
+  badge,
+  sub,
+  sub2,
+  sub2Detail,
+  scale,
+}: StatCardProps) {
   const cls = COLOR_CLASSES[color];
   return (
     <div className={`${cls.bg} border ${cls.border} rounded-xl px-4 pt-4 pb-3.5 text-center`}>
@@ -36,6 +97,7 @@ function StatCard({ value, label, note, color, badge, sub, sub2 }: StatCardProps
           </span>
         </div>
       )}
+      {scale}
       <div
         className={`text-[2.75rem] font-bold tracking-tight leading-none tabular-nums ${cls.value}`}
       >
@@ -46,7 +108,12 @@ function StatCard({ value, label, note, color, badge, sub, sub2 }: StatCardProps
       </div>
       {note && <div className="text-[10px] text-stone-500 mt-1.5">{note}</div>}
       {sub && <div className={`text-xs mt-3 font-medium ${cls.label}`}>{sub}</div>}
-      {sub2 && <div className="text-[11px] mt-1 text-stone-600">{sub2}</div>}
+      {sub2 && (
+        <div className="text-[11px] mt-1 text-stone-600" title={sub2Detail}>
+          {sub2}
+          <span className="sr-only">{` (${sub2Detail})`}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -105,11 +172,17 @@ function AvoidedRow({
   if (avoidedCo2 === 0) return null;
 
   return (
-    <div className="flex items-baseline justify-center gap-1.5 bg-white border border-stone-200 rounded-xl py-2.5">
+    <div
+      title={t.stats.avoidedHint}
+      className="flex items-baseline justify-center gap-1.5 bg-white border border-stone-200 rounded-xl py-2.5"
+    >
       <span className="text-sm font-bold text-green-700 tabular-nums">
-        −{joinUnit(formatCo2(avoidedCo2, language), "g")}
+        {joinUnit(formatCo2(avoidedCo2, language), "g")}
       </span>
-      <span className="text-[10px] text-stone-500">{t.stats.avoided}</span>
+      <span className="text-[10px] text-stone-500">
+        {t.stats.avoided}
+        <span className="sr-only">{`. ${t.stats.avoidedHint}.`}</span>
+      </span>
     </div>
   );
 }
@@ -132,13 +205,24 @@ function ThirdPartyRow({
 }) {
   if (totalMetrics.thirdPartyRequests === 0) return null;
 
+  // Rounded up to 1 % rather than down to a 0 % that would deny the requests counted.
+  const share = Math.max(totalMetrics.thirdPartyRequests / totalMetrics.requestCount, 0.01);
+  const detail = t.stats.thirdPartyDetail(
+    formatInteger(totalMetrics.thirdPartyRequests, language),
+    formatInteger(totalMetrics.requestCount, language),
+  );
+
   return (
-    <div className="flex items-baseline justify-center gap-1.5 bg-white border border-stone-200 rounded-xl py-2.5">
+    <div
+      title={detail}
+      className="flex items-baseline justify-center gap-1.5 bg-white border border-stone-200 rounded-xl py-2.5"
+    >
       <span className="text-[11px] text-stone-500">
-        {t.stats.thirdParty(
-          formatInteger(totalMetrics.thirdPartyRequests, language),
-          formatInteger(totalMetrics.requestCount, language),
-        )}
+        <strong className="font-bold text-stone-700 tabular-nums">
+          {formatPercent(share, language)}
+        </strong>
+        {` ${t.stats.thirdPartyShare}`}
+        <span className="sr-only">{` (${detail})`}</span>
       </span>
     </div>
   );
@@ -174,6 +258,10 @@ export function StatsGrid({
         badge={{ emoji: level.badge, name: t.sobrietyLevels[level.level] }}
         sub={getCarbonEquivalence(totalCarbon.totalCo2, t.equivalences, language)}
         sub2={getWorldComparisonLabel(totalCarbon.totalCo2, t.worldComparison)}
+        sub2Detail={t.stats.worldReference(
+          joinUnit(formatInteger(DAILY_BROWSING_REFERENCE_G_CO2, language), "g"),
+        )}
+        scale={<SobrietyScale level={level.level} language={language} t={t} />}
       />
       <MetricsStrip loadCount={loadCount} totalMetrics={totalMetrics} language={language} t={t} />
       <ThirdPartyRow totalMetrics={totalMetrics} language={language} t={t} />

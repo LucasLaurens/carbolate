@@ -32,16 +32,25 @@ export type Translations = {
      * this statistic counts loads. Two things, two words.
      */
     pageLoads: string;
+    /** After the grams the cache spared; never a deduction from the total, so never a minus sign. */
     avoided: string;
+    /** One sentence on what "spared" means, for the screen reader and the hover title. */
+    avoidedHint: string;
     /** Under a past day's total, in place of the running-total note: that day no longer moves. */
     dayComplete: string;
     /**
-     * A count of requests, never a share of bytes: ~75 % of third-party requests
-     * report a size of zero, so a byte share would under-report the most opaque
-     * trackers. The wording must not let it read as a share of the CO₂ figure.
+     * A share of requests, never of bytes: ~75 % of third-party requests report a
+     * size of zero, so a byte share would under-report the most opaque trackers.
+     * The wording must not let it read as a share of the CO₂ figure. Follows the
+     * percentage, which the panel sets in bold.
      */
-    /** Both counts arrive formatted for the panel language. */
-    thirdParty: (third: string, total: string) => string;
+    thirdPartyShare: string;
+    /** Both counts, formatted, behind the percentage: for the screen reader and the hover title. */
+    thirdPartyDetail: (third: string, total: string) => string;
+    /** The average the world comparison is a position against, with its source. */
+    worldReference: (grams: string) => string;
+    /** The four grades as a scale: where the day sits, then every threshold. */
+    sobrietyScale: (position: number, count: number, thresholds: string) => string;
     /**
      * Says the figure is a counter, not a closed balance. Without it, a user who
      * reopens the panel and finds a higher number reads a bug — the totals only

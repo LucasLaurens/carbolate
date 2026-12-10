@@ -32,8 +32,10 @@ The main view displays 4 indicators for the current day:
 | Third-party requests | `totalMetrics.thirdPartyRequests` | count |
 | Avoided by the cache | `totalCarbon.avoidedCo2`          | grams |
 
-Under the strip, one line counts what the day met from elsewhere — "41 of 92 requests come from
-third parties" — shown only when there was at least one. It is a count of **requests, never a share
+Under the strip, one line gives the share of what the day met from elsewhere — "**45%** of requests
+come from third parties", the counts (`41 of 92 requests`) read out to screen readers and shown on
+hover — shown only when there was at least one. A share under 1 % is written 1 %, never a 0 % that
+would deny the requests counted. It is a count of **requests, never a share
 of bytes**: a cross-origin resource whose server omits `Timing-Allow-Origin` reports a size of zero,
 and only about a quarter of third-party requests carry that header, so a byte share would flatter
 the most opaque trackers. Classification happens **in the page**: only the count crosses to the
@@ -81,11 +83,15 @@ zero, and does not hide the line; a previous week measured at exactly zero does,
 needs a denominator.
 
 The CO₂ card is colour-coded by sobriety level and carries a permanent line saying what the
-figure is — "Running total — resets at midnight" — because it now grows while the panel is open.
-Without it, a user who reopens the panel and finds a higher number reads a bug. It also shows:
+figure is — "Today so far, live" / "Total du jour, en direct" ("Day complete" for a past day) —
+because it grows while the panel is open. Without it, a user who reopens the panel and finds a higher
+number reads a bug. It also shows:
 
+- under the grade, a four-segment scale with the day's grade lit; its label, read out and shown on
+  hover, spells every threshold ("Level 1 of 4: Sober < 60 g · Moderate < 180 g · …")
 - an eco-equivalence (emails, streaming, car km, flight km)
-- a coarse position against the daily reference
+- a coarse position against an average internet user's day; the reference (≈ 120 g, ADEME 2023 /
+  Shift Project 2022) is read out and shown on hover, the visible line stays a position, never a figure
 
 | Level     | Range         | Colour | Medal | Badge hex |
 | --------- | ------------- | ------ | ----- | --------- |
@@ -132,8 +138,9 @@ structural 20–25 % bias that a rounded percentage would hide behind false prec
 
 ### Avoided CO₂
 
-When resources are served from cache, a separate line reports what that spared:
-the uncompressed size of those resources priced at the network factor. It is a
+When resources are served from cache, a separate line reports what that spared — "**63.1 g**
+spared by the cache", with no minus sign, and one sentence on what it means read out and shown on
+hover: the uncompressed size of those resources priced at the network factor. It is a
 positive, pedagogical figure and is **never** subtracted from the day's total —
 otherwise a well-cached site could report a negative footprint. Shown only when the
 cache actually spared something.
@@ -183,9 +190,9 @@ sent, why each permission is asked for, how long data is kept, how to erase it, 
 export means, children, changes, contact.
 
 It exists because Chrome requires the data disclosure to appear **in the extension's UI**; a
-policy reachable only through the store listing does not satisfy the requirement. The panel's
-footer carries `lucas.laurens@proton.me` in fine print on every tab, so the contact is one
-glance away from wherever a user happens to be.
+policy reachable only through the store listing does not satisfy the requirement. The contact,
+`lucas.laurens@proton.me`, is a link at the bottom of this tab: it used to sit under every tab,
+where a privacy address on the day's figures was noise.
 
 The wording lives in `src/legal/privacy.ts` and nowhere else. `docs/privacy/index.html` is the
 same policy in long form, and `src/legal/privacy.test.ts` fails if the two drift apart.

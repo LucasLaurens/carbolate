@@ -1,4 +1,4 @@
-import { PRIVACY_POLICY } from "../../legal/privacy";
+import { PRIVACY_CONTACT, PRIVACY_POLICY } from "../../legal/privacy";
 import type { Language } from "../../i18n/types";
 
 type Props = { language: Language };
@@ -43,6 +43,14 @@ export default function PrivacyView({ language }: Props) {
           </details>
         ))}
       </div>
+
+      {/* Here, not under every view: a privacy contact on the day's figures was noise. */}
+      <a
+        href={`mailto:${PRIVACY_CONTACT}`}
+        className="self-center text-[11px] text-stone-500 underline underline-offset-2 hover:text-stone-700 transition-colors"
+      >
+        {PRIVACY_CONTACT}
+      </a>
     </div>
   );
 }
