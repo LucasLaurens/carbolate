@@ -6,9 +6,9 @@ import { toDailyDate } from "../../../utils/clock";
 import { LOCALE } from "../../../i18n/format";
 
 /**
- * Seven days, not a window following `retentionDays`. At the panel's 288 usable
+ * Seven days, not a window following `retentionDays`. At the popup's 288 usable
  * pixels a seventh of the row is 37 px — the only width where the value in grams
- * still fits above its bar. Thirty bars would be 8 px each, which is a second
+ * still fits above its bar (a side panel at its widest, 388 px, gives 50). Thirty bars would be 8 px each, which is a second
  * chart to design, not a setting.
  */
 export const WEEK_LENGTH = 7;
