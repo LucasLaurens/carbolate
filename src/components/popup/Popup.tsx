@@ -10,7 +10,7 @@ import type { PreferencesStorage } from "../../storage/types";
 import type { Clock } from "../../utils/clock";
 import { exportToCSV } from "../../utils/csv";
 import { RateLimiter } from "../../security/RateLimiter";
-import { StorageKey } from "../../storage/StorageKey";
+import { hasDayChange } from "../../storage/StorageKey";
 import DayView from "./DayView";
 import PrivacyView from "./PrivacyView";
 import SettingsView from "./SettingsView";
@@ -85,7 +85,7 @@ export default class Popup extends Component<Props, State> {
     areaName: string,
   ): void => {
     if (areaName !== "local") return;
-    if (changes[StorageKey.SESSIONS] === undefined) return;
+    if (!hasDayChange(changes)) return;
     void this.readRecords();
   };
 

@@ -8,30 +8,121 @@ import { StorageKey } from "./StorageKey";
 import { DEFAULT_PREFERENCES } from "../config/preferences";
 import { createEmptyDailyRecord } from "../session/aggregator";
 
+const day = (date: string, tabId: number) => ({
+  ...createEmptyDailyRecord(date),
+  visits: [
+    {
+      ...createEmptyDailyRecord(date),
+      tabId,
+      url: "https://example.com/",
+      domain: "example.com",
+      meta: { date: 0, observedFrom: 0 },
+      metrics: createEmptyDailyRecord(date).totalMetrics,
+      carbon: createEmptyDailyRecord(date).totalCarbon,
+    },
+  ],
+});
+
+const readRaw = (keys: string[] | null): Promise<Record<string, unknown>> =>
+  new Promise((resolve) => chrome.storage.local.get(keys, (items) => resolve(items)));
+
 describe("daily records", () => {
-  it("reads an empty set before anything was written", async () => {
+  it("finds no day before anything was written", async () => {
     // Act & Assert
-    expect(await ChromeStorage.getSessions()).toEqual({});
+    expect(await ChromeStorage.readDay("2026-02-23")).toEqual({ found: false });
+    expect(await ChromeStorage.readAllDays()).toEqual({});
   });
 
-  it("round-trips what it was given", async () => {
+  it("stores each day under its own key", async () => {
+    // Act
+    await ChromeStorage.writeDay(day("2026-02-23", 1));
+    await ChromeStorage.writeDay(day("2026-02-24", 2));
+
+    // Assert — writing one day never carries the others
+    expect(Object.keys(await readRaw(null)).sort()).toEqual(["day:2026-02-23", "day:2026-02-24"]);
+    expect(await ChromeStorage.readDay("2026-02-24")).toEqual({
+      found: true,
+      record: day("2026-02-24", 2),
+    });
+  });
+
+  it("lists every stored day by date, leaving preferences out", async () => {
     // Arrange
-    const sessions = { "2026-02-23": createEmptyDailyRecord("2026-02-23") };
+    await ChromeStorage.writeDay(day("2026-02-23", 1));
+    await ChromeStorage.setPreferences(DEFAULT_PREFERENCES);
 
-    // Act
-    await ChromeStorage.setSessions(sessions);
-
-    // Assert
-    expect(await ChromeStorage.getSessions()).toEqual(sessions);
+    // Act & Assert
+    expect(await ChromeStorage.readAllDays()).toEqual({ "2026-02-23": day("2026-02-23", 1) });
   });
 
-  it("writes under the historical key installed extensions already use", async () => {
+  it("removes the days it is given and nothing else", async () => {
+    // Arrange
+    await ChromeStorage.writeDay(day("2026-02-23", 1));
+    await ChromeStorage.writeDay(day("2026-02-24", 2));
+
     // Act
-    await ChromeStorage.setSessions({ "2026-02-23": createEmptyDailyRecord("2026-02-23") });
+    await ChromeStorage.removeDays(["2026-02-23"]);
 
     // Assert
-    expect(StorageKey.SESSIONS).toBe("sessions");
-    expect(await ChromeStorage.getSessions()).toHaveProperty("2026-02-23");
+    expect(Object.keys(await ChromeStorage.readAllDays())).toEqual(["2026-02-24"]);
+  });
+});
+
+describe("migrating the legacy single key", () => {
+  it("splits every day of `sessions` under its own key, then drops `sessions`", async () => {
+    // Arrange — what v2.0 left on disk
+    await new Promise<void>((resolve) =>
+      chrome.storage.local.set(
+        {
+          [StorageKey.SESSIONS]: {
+            "2026-02-23": day("2026-02-23", 1),
+            "2026-02-24": day("2026-02-24", 2),
+          },
+        },
+        resolve,
+      ),
+    );
+
+    // Act
+    await ChromeStorage.migrateLegacyStore();
+
+    // Assert
+    expect(await readRaw([StorageKey.SESSIONS])).toEqual({});
+    expect(await ChromeStorage.readAllDays()).toEqual({
+      "2026-02-23": day("2026-02-23", 1),
+      "2026-02-24": day("2026-02-24", 2),
+    });
+  });
+
+  it("keeps a day already stored under its key over the legacy copy", async () => {
+    // Arrange — a migration interrupted after its write, then visits recorded since
+    await ChromeStorage.writeDay(day("2026-02-24", 99));
+    await new Promise<void>((resolve) =>
+      chrome.storage.local.set(
+        { [StorageKey.SESSIONS]: { "2026-02-24": day("2026-02-24", 2) } },
+        resolve,
+      ),
+    );
+
+    // Act
+    await ChromeStorage.migrateLegacyStore();
+
+    // Assert
+    expect(await ChromeStorage.readDay("2026-02-24")).toEqual({
+      found: true,
+      record: day("2026-02-24", 99),
+    });
+  });
+
+  it("does nothing on a store already migrated", async () => {
+    // Arrange
+    await ChromeStorage.writeDay(day("2026-02-23", 1));
+
+    // Act
+    await ChromeStorage.migrateLegacyStore();
+
+    // Assert
+    expect(await ChromeStorage.readAllDays()).toEqual({ "2026-02-23": day("2026-02-23", 1) });
   });
 });
 

@@ -157,7 +157,7 @@ storage call. Figures and the in-browser protocol live in `docs/performance.md`.
 │                                                             │
 │  createMetricsStore(storage, clock)                          │
 │                                                             │
-│  Every read goes through normalizeDailyRecords (legacy.ts),  │
+│  Every day read goes through normalizeDailyRecord (legacy.ts),│
 │    so a day written by an older version arrives in today's   │
 │    shape and no reader downstream needs a fallback.          │
 │                                                             │
@@ -176,7 +176,8 @@ storage call. Figures and the in-browser protocol live in `docs/performance.md`.
 ┌─────────────────────────────────────────────────────────────┐
 │               ChromeStorage (chrome.storage.local)          │
 │                                                             │
-│  StorageKey.SESSIONS    → DailyRecordsStore (by local day)  │
+│  day:YYYY-MM-DD         → DailyRecord, one key per day       │
+│  StorageKey.SESSIONS    → legacy single key, migrated once   │
 │  StorageKey.PREFERENCES → Preferences (config/preferences.ts)│
 └──────────────────────┬──────────────────────────────────────┘
                        │ read-only on measurements
@@ -304,7 +305,7 @@ and the CSV export, and each was one field behind.
 ### Store Pattern — one write queue, no cache
 
 `createMetricsStore(storage, clock)` returns a store that owns today's `DailyRecord`.
-Every read goes to storage and back through `normalizeDailyRecords`; **no cache sits
+Every read goes to storage and back through `normalizeDailyRecord`, one day at a time; **no cache sits
 in between**. One used to: a write warmed it with the value just persisted rather than
 invalidating it, saving a round-trip. It cost correctness the moment two contexts
 shared the data — the background writes a delta, the panel keeps serving the copy it

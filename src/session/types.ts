@@ -99,4 +99,12 @@ export type RetentionEnforcer = {
   clearPastDays: (retentionDays: number) => Promise<void>;
 };
 
-export type MetricsStore = DailyRecordReader & PageVisitRecorder & RetentionEnforcer;
+/** What the background runs once at start: the v2.0 single-key store split into days. */
+export type LegacyRecordsMigrator = {
+  migrateLegacyRecords: () => Promise<void>;
+};
+
+export type MetricsStore = DailyRecordReader &
+  PageVisitRecorder &
+  RetentionEnforcer &
+  LegacyRecordsMigrator;

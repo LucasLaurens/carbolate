@@ -92,6 +92,31 @@ Le coût d'un message ne change pas (#64 et #65 s'en chargent) ; leur nombre est
 
 Le panneau ouvert suit la même division : il relit après chaque écriture.
 
+### Après #64 : une clé par jour
+
+Même banc. Une visite et le badge ne lisent et n'écrivent plus que **le jour** ; seul
+`getAllDays` (panneau, export, purge) lit encore tout l'historique, ce que traite #65.
+
+| Scénario   | Flush : Ko lus avant | après | Flush : Ko écrits avant | après | Flush + badge avant |   après |
+| ---------- | -------------------: | ----: | ----------------------: | ----: | ------------------: | ------: |
+| 7 j × 30   |                  183 |    26 |                      92 |    13 |             0,57 ms | 0,09 ms |
+| 30 j × 200 |                5 127 |   171 |                   2 564 |    85 |             15,2 ms | 0,49 ms |
+| 365 j × 50 |               15 766 |    43 |                   7 883 |    22 |             48,6 ms | 0,13 ms |
+
+Le coût d'une visite suit la taille du **jour** (200 visites pèsent plus que 50), et non plus
+celle de l'historique.
+
+Cumulé avec #63 (17,5 messages par minute pour 15 onglets) :
+
+| Scénario   | CPU background / min, référence | après #63 + #64 | Sérialisé / min, référence | après #63 + #64 |
+| ---------- | ------------------------------: | --------------: | -------------------------: | --------------: |
+| 7 j × 30   |                          0,10 s |         0,002 s |                      48 Mo |          0,7 Mo |
+| 30 j × 200 |                           2,7 s |         0,009 s |                     1,3 Go |          4,4 Mo |
+| 365 j × 50 |                           8,8 s |         0,002 s |                     4,1 Go |          1,1 Mo |
+
+Panneau ouvert, par écriture : 0,26 / 6,5 / 19,8 ms (contre 0,47 / 13,4 / 41,5 ms), toujours
+dominé par la relecture complète de `getAllDays`.
+
 ## 2. Protocole navigateur
 
 À relever à la main : ni le banc ni la CI ne peuvent lire le CPU d'une extension installée.

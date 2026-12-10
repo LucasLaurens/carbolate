@@ -7,7 +7,10 @@
  * total those days to NaN.
  */
 import { describe, it, expect } from "vitest";
-import { normalizeDailyRecord, normalizeDailyRecords } from "./legacy";
+import { normalizeDailyRecord } from "./legacy";
+import { createMetricsStore } from "./store";
+import { InMemoryDailyRecordsStorage } from "../../test/fakes/InMemoryDailyRecordsStorage";
+import { FixedClock } from "../../test/fakes/FixedClock";
 import {
   createEmptyCarbonEstimate,
   createEmptyDailyRecord,
@@ -168,25 +171,20 @@ describe("shapes that are not merely old but broken", () => {
   });
 });
 
-describe("normalizing the whole store", () => {
-  it("normalizes every day and keeps their keys", () => {
-    // Arrange
-    const stored = {
-      "2026-02-22": storedDay([cpuOnlyTab]),
-      [TODAY]: storedDay([splitFactorTab]),
-    } as never;
+describe("reading stored days through the store", () => {
+  it("hands every day over in today's shape, whichever version wrote it", async () => {
+    // Arrange — one key per day, each still in the shape its version wrote
+    const storage = new InMemoryDailyRecordsStorage();
+    storage.seedDay("2026-02-22", { ...storedDay([cpuOnlyTab]), date: "2026-02-22" } as never);
+    storage.seedDay(TODAY, storedDay([splitFactorTab]) as never);
+    const store = createMetricsStore(storage, new FixedClock(TODAY));
 
     // Act
-    const records = normalizeDailyRecords(stored);
+    const [yesterday, today] = await store.getAllDays();
 
     // Assert
-    expect(Object.keys(records).sort()).toEqual(["2026-02-22", TODAY]);
-    expect(records["2026-02-22"].visits[0].carbon.deviceCo2).toBeCloseTo(0.0024, 10);
-    expect(records[TODAY].visits[0].carbon.deviceCo2).toBeCloseTo(0.0014, 10);
-  });
-
-  it("reads an empty store as an empty store", () => {
-    // Act & Assert
-    expect(normalizeDailyRecords({})).toEqual({});
+    expect(yesterday.visits[0].carbon.deviceCo2).toBeCloseTo(0.0024, 10);
+    expect(today.visits[0].carbon.deviceCo2).toBeCloseTo(0.0014, 10);
+    expect((await store.getDailyRecord()).visits[0].carbon.deviceCo2).toBeCloseTo(0.0014, 10);
   });
 });

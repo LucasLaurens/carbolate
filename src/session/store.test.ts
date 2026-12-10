@@ -5,6 +5,8 @@ import { createEmptyDailyRecord } from "./aggregator";
 import { KEEP_EVERYTHING } from "../config/retention";
 import { InMemoryDailyRecordsStorage } from "../../test/fakes/InMemoryDailyRecordsStorage";
 import { QuotaLimitedDailyRecordsStorage } from "../../test/fakes/QuotaLimitedDailyRecordsStorage";
+import { SerializingDailyRecordsStorage } from "../../test/fakes/SerializingDailyRecordsStorage";
+import type { DailyRecord, DailyRecordsStore } from "./types";
 import { FixedClock } from "../../test/fakes/FixedClock";
 
 const TODAY = "2026-08-21";
@@ -122,5 +124,78 @@ describe("a storage that refuses the write", () => {
     // Assert — a refused write must not stall the queue behind it
     expect(full.countVisits(TODAY)).toBe(1);
     expect((await limited.getDailyRecord()).visits[0].metrics.requestCount).toBe(99);
+  });
+});
+
+/** `count` past days before today, each holding `visitsPerDay` visits. */
+const buildHistory = (count: number, visitsPerDay: number): DailyRecordsStore => {
+  const visits = Array.from({ length: visitsPerDay }, (_, tabId) => visit({ tabId }));
+  const todayMs = new Date(`${TODAY}T12:00:00`).getTime();
+  return Object.fromEntries(
+    Array.from({ length: count }, (_, offset) => {
+      const date = new Date(todayMs - (offset + 1) * 86_400_000).toLocaleDateString("sv");
+      const record: DailyRecord = { ...createEmptyDailyRecord(date), visits };
+      return [date, record];
+    }),
+  );
+};
+
+describe("what a write costs", () => {
+  const measureVisitWrite = async (pastDays: number) => {
+    const serializing = new SerializingDailyRecordsStorage();
+    serializing.seed(buildHistory(pastDays, 50));
+    const measured = createMetricsStore(serializing, new FixedClock(TODAY));
+    await measured.recordPageVisit(visit({ tabId: 1 }));
+    serializing.resetTraffic();
+    await measured.recordPageVisit(visit({ tabId: 2 }));
+    return serializing.readTraffic();
+  };
+
+  it("reads and writes only the day it records into, whatever the history", async () => {
+    // Act
+    const shortHistory = await measureVisitWrite(3);
+    const longHistory = await measureVisitWrite(300);
+
+    // Assert — one year kept used to make every visit cost one year of bytes
+    expect(longHistory).toEqual(shortHistory);
+  });
+
+  it("reads only today for the badge", async () => {
+    // Arrange
+    const serializing = new SerializingDailyRecordsStorage();
+    serializing.seed(buildHistory(300, 50));
+    const measured = createMetricsStore(serializing, new FixedClock(TODAY));
+    await measured.recordPageVisit(visit());
+    serializing.resetTraffic();
+
+    // Act
+    await measured.getDailyRecord();
+
+    // Assert
+    const traffic = serializing.readTraffic();
+    expect(traffic.reads).toBe(1);
+    expect(traffic.bytesRead).toBeLessThan(2_000);
+  });
+});
+
+describe("migrateLegacyRecords", () => {
+  it("lands before any write queued after it, so no visit is filed on an empty day", async () => {
+    // Arrange — an installed v2.0 store: everything under the single legacy key
+    const legacy = new InMemoryDailyRecordsStorage();
+    legacy.seedLegacy({
+      "2026-08-20": { ...createEmptyDailyRecord("2026-08-20"), visits: [visit({ tabId: 7 })] },
+      [TODAY]: { ...createEmptyDailyRecord(TODAY), visits: [visit({ tabId: 8 })] },
+    });
+    const migrating = createMetricsStore(legacy, new FixedClock(TODAY));
+
+    // Act — not awaited: the background fires it at start, and messages may already be queued
+    const migration = migrating.migrateLegacyRecords();
+    const write = migrating.recordPageVisit(visit({ tabId: 9 }));
+    await Promise.all([migration, write]);
+
+    // Assert
+    expect(legacy.dates()).toEqual(["2026-08-20", TODAY]);
+    const today = await migrating.getDailyRecord();
+    expect(today.visits.map((each) => each.tabId)).toEqual([8, 9]);
   });
 });

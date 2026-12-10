@@ -4,26 +4,23 @@
 
 All data is persisted in **`chrome.storage.local`** via `src/storage/ChromeStorage.ts`.
 
-Two keys are used:
+Keys:
 
-| Key             | Type                | Description                  |
-| --------------- | ------------------- | ---------------------------- |
-| `"sessions"`    | `DailyRecordsStore` | Daily record history, by day |
-| `"preferences"` | `Preferences`       | User configuration           |
+| Key                | Type          | Description                                    |
+| ------------------ | ------------- | ---------------------------------------------- |
+| `"day:2026-03-04"` | `DailyRecord` | One key per stored day                         |
+| `"preferences"`    | `Preferences` | User configuration                             |
+| `"sessions"`       | legacy        | Every day under one key, up to v2.0 — migrated |
 
-The key strings live in `src/storage/StorageKey.ts`. `"sessions"` holds **daily
-records**, not browsing sessions — the key keeps its historical name so an
-installed extension does not lose its data, and the mismatch is carried by
-`docs/glossary.md` instead of being rediscovered from the code.
+The key strings and the `toDayKey` / `isDayKey` helpers live in
+`src/storage/StorageKey.ts`. One key per day means recording a visit reads and writes
+that day only, never the history, and `storage.onChanged` carries that day only.
 
-Types defined in `src/storage/types.ts`:
-
-```typescript
-type StorageData = {
-  [StorageKey.SESSIONS]: DailyRecordsStore;
-  [StorageKey.PREFERENCES]: Preferences;
-};
-```
+`"sessions"` is the **legacy** single key (it held daily records, not browsing
+sessions — see `docs/glossary.md`). On every start the background runs
+`migrateLegacyRecords()` first in the store's write queue: each legacy day is copied
+under its `day:` key unless that key already exists, then `"sessions"` is removed.
+See [the per-day storage ADR](decisions/2026-12-10-stockage-par-jour.md).
 
 ---
 
@@ -169,8 +166,7 @@ type DailyRecordsStore = Record<string, DailyRecord>;
 
 ```json
 {
-  "sessions": {
-    "2026-03-04": {
+  "day:2026-03-04": {
       "date": "2026-03-04",
       "visits": [
         {
@@ -238,9 +234,9 @@ extensions:
 | no `thirdPartyRequests`              | `0` — resources were not classified then       |
 | no `avoidedCo2` / `cachedPageWeight` | `0` — unrecoverable, and zero invents nothing  |
 
-`normalizeDailyRecords()` runs on every `getSessions()` read inside the metrics
-store, so **every** record above that line carries the current shape whichever
-version wrote it. Day totals are **rebuilt from the normalised visits** rather than
+`normalizeDailyRecord()` runs on every day the metrics store reads (one day for a
+visit or the badge, every day for `getAllDays`), so **every** record above that line
+carries the current shape whichever version wrote it. Day totals are **rebuilt from the normalised visits** rather than
 normalised on their own, so a stored total that disagrees with its parts — an update
 interrupted mid-write — is corrected instead of carried forward.
 
@@ -257,9 +253,14 @@ behind.
 role interfaces so each caller depends only on the half it needs.
 
 ```typescript
+type StoredDay = { found: true; record: DailyRecord } | { found: false };
+
 interface DailyRecordsStorage {
-  getSessions(): Promise<DailyRecordsStore>;
-  setSessions(sessions: DailyRecordsStore): Promise<void>;
+  readDay(date: string): Promise<StoredDay>;
+  writeDay(record: DailyRecord): Promise<void>;
+  readAllDays(): Promise<DailyRecordsStore>; // every `day:` key, by date
+  removeDays(dates: readonly string[]): Promise<void>;
+  migrateLegacyStore(): Promise<void>; // idempotent; a day key wins over its legacy copy
 }
 
 interface PreferencesStorage {
@@ -275,7 +276,7 @@ The metrics store takes `DailyRecordsStorage`; the panel takes `PreferencesStora
 the first — a concrete storage that keeps its bytes in a variable, never a
 configured stub.
 
-> **Important**: `setSessions` performs a **full replacement** — always read before writing to avoid losing other days. Inside the store, every write goes through the single `mutateToday` critical section, which does exactly that.
+> **Important**: `writeDay` replaces **that day** — always read it before writing to avoid losing its other visits. Inside the store, every write goes through the single `mutateDay` critical section, which does exactly that. Other days are never touched.
 
 ---
 
@@ -288,7 +289,7 @@ const store = createMetricsStore(ChromeStorage, new SystemClock());
 ```
 
 It holds **no cache**: every read goes to `chrome.storage.local` and back through
-`normalizeDailyRecords`. The cache that used to warm on write served a stale day as
+`normalizeDailyRecord`, one day at a time. The cache that used to warm on write served a stale day as
 soon as a second context wrote one — see `createMetricsStore` and
 [the living-record ADR](decisions/2026-09-15-enregistrement-vivant.md).
 

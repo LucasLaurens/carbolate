@@ -76,7 +76,7 @@ describe("MetricsIntake — what reaches the daily record", () => {
     // Assert
     const [visit] = (await store.getDailyRecord()).visits;
     expect(visit.url).toBe("https://mail.example.com/reset");
-    expect(JSON.stringify(await storage.getSessions())).not.toContain(secret);
+    expect(JSON.stringify(await storage.readAllDays())).not.toContain(secret);
   });
 
   it("stores transferred data in megabytes and load duration in seconds", async () => {

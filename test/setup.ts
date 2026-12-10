@@ -15,15 +15,20 @@ beforeEach(() => {
   runtime: { lastError: undefined },
   storage: {
     local: {
-      get: (keys: string[], callback: (result: Record<string, unknown>) => void) => {
+      // `null` reads every key, as the real API does.
+      get: (keys: string[] | null, callback: (result: Record<string, unknown>) => void) => {
         const result: Record<string, unknown> = {};
-        keys.forEach((key) => {
+        (keys ?? Object.keys(store)).forEach((key) => {
           if (store[key] !== undefined) result[key] = store[key];
         });
         callback(result);
       },
       set: (items: Record<string, unknown>, callback: () => void) => {
         Object.assign(store, items);
+        callback();
+      },
+      remove: (keys: string[], callback: () => void) => {
+        keys.forEach((key) => delete store[key]);
         callback();
       },
     },

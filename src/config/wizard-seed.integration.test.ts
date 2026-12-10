@@ -11,6 +11,7 @@ import { isKept, KEEP_EVERYTHING } from "./retention";
 import { normalizeDailyRecord } from "../session/legacy";
 import type { DailyRecord, DailyRecordsStore } from "../session/types";
 import { toCSV } from "../utils/csv";
+import { isDayKey, toDateOfDayKey } from "../storage/StorageKey";
 
 const WIZARD = new URL("../../scripts/verify-csv-export.sh", import.meta.url);
 
@@ -70,7 +71,12 @@ async function runSeedSnippet(engine: Engine): Promise<DailyRecordsStore> {
     log: () => {},
   });
 
-  return store.sessions as DailyRecordsStore;
+  // Read back the way ChromeStorage.readAllDays does: every `day:` key, by date.
+  return Object.fromEntries(
+    Object.entries(store)
+      .filter(([key]) => isDayKey(key))
+      .map(([key, record]) => [toDateOfDayKey(key), record as DailyRecord]),
+  );
 }
 
 const readSeededDay = (sessions: DailyRecordsStore): DailyRecord =>
