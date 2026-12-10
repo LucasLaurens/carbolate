@@ -1,6 +1,6 @@
 import { createEmptyDailyRecord, sumCarbonEstimates, sumMetrics } from "./aggregator";
-import { normalizeDailyRecords } from "./legacy";
-import type { DailyRecord, DailyRecordsStore, PageVisit, MetricsStore } from "./types";
+import { normalizeDailyRecord } from "./legacy";
+import type { DailyRecord, PageVisit, MetricsStore } from "./types";
 import type { DailyRecordsStorage } from "../storage/types";
 import { KEEP_EVERYTHING, isKept } from "../config/retention";
 import type { Clock } from "../utils/clock";
@@ -24,9 +24,10 @@ function rebuildTotals(record: DailyRecord): DailyRecord {
  * living-record delta — onto a visit already known, which is exactly when all
  * four components match.
  *
- * ponytail: the scan is linear and every write re-serialises the whole store, so
- * a day's cost grows with the visits in it. Fine at the 1-day default; index the
- * visits by identity the day "keep everything" makes a write measurably slow.
+ * ponytail: the scan is linear and every write re-serialises the whole day, so a
+ * write's cost grows with that day's visits — never with the history since each
+ * day has its own key. Index the visits by identity the day a single day makes a
+ * write measurably slow.
  *
  * `observedFrom` is the fourth because a document can be observed twice: a
  * re-injected content script replays a truncated buffer and reports *less*, and
@@ -81,17 +82,19 @@ export function createMetricsStore(storage: DailyRecordsStorage, clock: Clock): 
   }
 
   /**
-   * The single door bytes come through. Every record above this line carries the
-   * current shape, whichever version wrote it.
+   * The door a day's bytes come through. Every record above this line carries the
+   * current shape, whichever version wrote it: normalising the one day read costs
+   * what the upsert costs, where normalising the whole history on every visit cost
+   * the history. O(v), v = visits of that day.
    */
-  async function loadRecords(): Promise<DailyRecordsStore> {
-    return normalizeDailyRecords(await storage.getSessions());
+  async function loadDay(date: string): Promise<DailyRecord | undefined> {
+    const stored = await storage.readDay(date);
+    return stored.found ? normalizeDailyRecord(stored.record) : undefined;
   }
 
   async function readToday(): Promise<DailyRecord> {
     const date = clock.readDailyDate();
-    const records = await loadRecords();
-    return records[date] ?? createEmptyDailyRecord(date);
+    return (await loadDay(date)) ?? createEmptyDailyRecord(date);
   }
 
   /**
@@ -106,21 +109,20 @@ export function createMetricsStore(storage: DailyRecordsStorage, clock: Clock): 
    */
   function mutateDay(date: string, change: (record: DailyRecord) => DailyRecord): Promise<void> {
     return enqueue(async () => {
-      const records = await loadRecords();
-      const stored = records[date];
+      const stored = await loadDay(date);
       if (stored === undefined && date !== clock.readDailyDate()) return;
 
-      const updated = change(stored ?? createEmptyDailyRecord(date));
-      await storage.setSessions({ ...records, [date]: updated });
+      await storage.writeDay(change(stored ?? createEmptyDailyRecord(date)));
     });
   }
 
   return {
     getDailyRecord: (): Promise<DailyRecord> => readToday(),
 
+    /** O(n log n + V), n = stored days, V = their visits, normalised once each. */
     getAllDays: async (): Promise<DailyRecord[]> => {
-      const records = await loadRecords();
-      return Object.values(records).sort((a, b) => a.date.localeCompare(b.date));
+      const records = Object.values(await storage.readAllDays()).map(normalizeDailyRecord);
+      return records.sort((a, b) => a.date.localeCompare(b.date));
     },
 
     /**
@@ -134,17 +136,26 @@ export function createMetricsStore(storage: DailyRecordsStorage, clock: Clock): 
         rebuildTotals({ ...record, visits: upsertVisit(record.visits, visit) }),
       ),
 
-    /** O(n) time and space — n = stored days; `isKept` is O(1) per day. */
+    /**
+     * Removes the dropped days' keys; the kept ones are not rewritten.
+     * O(n) time and space — n = stored days; `isKept` is O(1) per day.
+     */
     clearPastDays: (retentionDays: number): Promise<void> => {
       if (retentionDays === KEEP_EVERYTHING) return Promise.resolve();
       return enqueue(async () => {
-        const records = await loadRecords();
         const today = clock.now();
-        const kept = Object.fromEntries(
-          Object.entries(records).filter(([date]) => isKept(date, retentionDays, today)),
+        const dropped = Object.keys(await storage.readAllDays()).filter(
+          (date) => !isKept(date, retentionDays, today),
         );
-        await storage.setSessions(kept);
+        await storage.removeDays(dropped);
       });
     },
+
+    /**
+     * Queued like a write, so a visit arriving at start-up waits for its day to be
+     * where it will look for it. A no-op once done.
+     * See docs/decisions/2026-12-10-stockage-par-jour.md
+     */
+    migrateLegacyRecords: (): Promise<void> => enqueue(() => storage.migrateLegacyStore()),
   };
 }

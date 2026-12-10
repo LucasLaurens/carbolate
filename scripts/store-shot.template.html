@@ -90,7 +90,7 @@
         ].map(([offset, co2]) => day(offset, [visit("lemonde.fr", co2, 150, 50, 8, 10)])),
       ];
       const data = {
-        sessions: Object.fromEntries(days.map((d) => [d.date, d])),
+        ...Object.fromEntries(days.map((d) => [`day:${d.date}`, d])),
         preferences: { language: "LANG", retentionDays: -1, autoExportBeforeReset: false },
       };
       window.chrome = {
@@ -99,13 +99,19 @@
           local: {
             get(keys, cb) {
               const r = {};
-              (Array.isArray(keys) ? keys : [keys]).forEach((k) => {
-                if (data[k] !== undefined) r[k] = data[k];
-              });
+              (keys === null ? Object.keys(data) : Array.isArray(keys) ? keys : [keys]).forEach(
+                (k) => {
+                  if (data[k] !== undefined) r[k] = data[k];
+                },
+              );
               cb(r);
             },
             set(i, cb) {
               Object.assign(data, i);
+              cb && cb();
+            },
+            remove(keys, cb) {
+              keys.forEach((k) => delete data[k]);
               cb && cb();
             },
           },

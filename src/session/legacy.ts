@@ -1,6 +1,6 @@
 import type { CarbonEstimate } from "../carbon/types";
 import { sumCarbonEstimates, sumMetrics } from "./aggregator";
-import type { DailyRecord, DailyRecordsStore, PageVisit, Metrics } from "./types";
+import type { DailyRecord, PageVisit, Metrics } from "./types";
 
 /**
  * Reads records written by earlier versions, without rewriting storage.
@@ -117,15 +117,4 @@ export function normalizeDailyRecord(record: StoredRecord): DailyRecord {
     totalMetrics: sumMetrics(visits.map((visit) => visit.metrics)),
     totalCarbon: sumCarbonEstimates(visits.map((visit) => visit.carbon)),
   };
-}
-
-/**
- * O(n) time and space — n = visits across every stored day, paid on **every** read:
- * the metrics store holds no cache. The one that used to sit there served a stale
- * day as soon as a second context wrote one — see `createMetricsStore`.
- */
-export function normalizeDailyRecords(stored: DailyRecordsStore): DailyRecordsStore {
-  return Object.fromEntries(
-    Object.entries(stored).map(([date, record]) => [date, normalizeDailyRecord(record)]),
-  );
 }

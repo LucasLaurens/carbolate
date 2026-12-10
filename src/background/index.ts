@@ -22,6 +22,16 @@ const clock = new SystemClock();
 const store = createMetricsStore(ChromeStorage, clock);
 const intake = new MetricsIntake(store, new CarbonCalculator());
 
+/**
+ * First task of the write queue on every start, a no-op once done: a visit
+ * arriving now waits for its day to be under the key it will be read from.
+ * Never rejects, so every path below can wait on it.
+ * See docs/decisions/2026-12-10-stockage-par-jour.md
+ */
+const migration = store
+  .migrateLegacyRecords()
+  .catch((error: unknown) => console.error("Carbolate: migrating stored days failed", error));
+
 const badge: BadgeSurface = {
   setText: (text) => void chrome.action.setBadgeText({ text }),
   setBackgroundColor: (color) => void chrome.action.setBadgeBackgroundColor({ color }),
@@ -50,6 +60,8 @@ function runInBackground(what: string, task: () => Promise<void>): void {
  * move the day's total ends here.
  */
 async function paintBadge(): Promise<void> {
+  // The badge reads today outside the write queue: before the migration it would read nothing.
+  await migration;
   const { language } = await ChromeStorage.getPreferences();
   await refreshBadge(store, badge, getTranslations(language));
 }

@@ -204,10 +204,9 @@ SEED_SNIPPET='(async () => {
     carbon: { networkCo2: 0.26, deviceCo2: 0.0024, screenCo2: 0.025,
               totalCo2: 0.287, avoidedCo2: 0.14 },
   };
-  const { sessions = {} } = await storage.get(["sessions"]);
-  sessions[date] = { date, visits: [visit], totalMetrics: {}, totalCarbon: {} };
-  await storage.set({ sessions });
-  console.log("seeded", date, Object.keys(sessions));
+  // One key per day since v2.1 (docs/decisions/2026-12-10-stockage-par-jour.md).
+  await storage.set({ [`day:${date}`]: { date, visits: [visit], totalMetrics: {}, totalCarbon: {} } });
+  console.log("seeded", date);
 })()'
 
 # Every answer below is something a human saw in a browser. Without a terminal

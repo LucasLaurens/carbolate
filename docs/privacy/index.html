@@ -171,9 +171,9 @@
     </div>
     <p>
       Ces lignes vivent dans le stockage local du navigateur (<code>chrome.storage.local</code>),
-      sous deux clés : <code>sessions</code> pour les relevés, <code>preferences</code> pour tes
-      réglages (rétention, langue). Ce stockage est local à l’appareil et n’est pas synchronisé
-      entre tes machines.
+      sous une clé par journée (<code>day:AAAA-MM-JJ</code>) pour les relevés et une clé
+      <code>preferences</code> pour tes réglages (rétention, langue). Ce stockage est local à
+      l’appareil et n’est pas synchronisé entre tes machines.
     </p>
 
     <h2>Ce que l’extension ne lit pas, et n’envoie pas</h2>
@@ -342,10 +342,10 @@
         </table>
       </div>
       <p>
-        Those rows live in the browser’s local storage (<code>chrome.storage.local</code>) under two
-        keys: <code>sessions</code> for the readings, <code>preferences</code> for your settings
-        (retention, language). That storage is local to the device and is not synced across your
-        machines.
+        Those rows live in the browser’s local storage (<code>chrome.storage.local</code>), one key
+        per day (<code>day:YYYY-MM-DD</code>) for the readings and a <code>preferences</code> key
+        for your settings (retention, language). That storage is local to the device and is not
+        synced across your machines.
       </p>
 
       <h3>What the extension does not read, and does not send</h3>
