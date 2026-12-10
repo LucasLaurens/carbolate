@@ -17,7 +17,7 @@ Accès aux sites (<all_urls>) : lire les temps de chargement que chaque page vis
 storage : écrire les relevés et tes réglages sur l'appareil. unlimitedStorage : lever le plafond de 10 Mo, pour que la rétention « tout garder » tienne sa promesse — elle donne de la place, pas un accès. alarms : déclencher le nettoyage quotidien qui applique ta rétention. downloads : écrire le fichier CSV quand tu cliques sur Export, jamais autrement.
 
 COMBIEN DE TEMPS C'EST GARDÉ
-Tu choisis. La rétention vaut 1 jour par défaut : chaque nuit, les jours passés sont supprimés. Une fenêtre plus longue les conserve d'autant ; « tout garder » ne supprime rien.
+Tu choisis. La rétention vaut 7 jours par défaut : les jours plus anciens sont supprimés automatiquement. Une fenêtre plus courte ou plus longue les conserve d'autant ; « tout garder » ne supprime rien.
 
 COMMENT TOUT EFFACER
 Désinstaller Carbolate supprime son stockage local avec lui — le navigateur s'en charge, il ne reste rien. Effacer sans désinstaller : mets la rétention sur 1 jour, ou passe par les outils du navigateur.
