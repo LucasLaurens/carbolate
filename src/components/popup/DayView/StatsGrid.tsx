@@ -120,12 +120,14 @@ function ThirdPartyRow({ totalMetrics, t }: { totalMetrics: Metrics; t: Translat
 
 type StatsGridProps = {
   totalCarbon: CarbonEstimate;
+  /** Under the total: running for today, complete for a past day. */
+  note: string;
   totalMetrics: Metrics;
   loadCount: number;
   t: Translations;
 };
 
-export function StatsGrid({ totalCarbon, totalMetrics, loadCount, t }: StatsGridProps) {
+export function StatsGrid({ totalCarbon, note, totalMetrics, loadCount, t }: StatsGridProps) {
   const level = getCarbonLevel(totalCarbon.totalCo2);
 
   return (
@@ -133,7 +135,7 @@ export function StatsGrid({ totalCarbon, totalMetrics, loadCount, t }: StatsGrid
       <StatCard
         value={`${formatCo2(totalCarbon.totalCo2)}g`}
         label={t.stats.co2}
-        note={t.stats.running}
+        note={note}
         color={level.color}
         badge={{ emoji: level.badge, name: t.sobrietyLevels[level.level] }}
         sub={getCarbonEquivalence(totalCarbon.totalCo2, t.equivalences)}

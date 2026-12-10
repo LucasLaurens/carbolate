@@ -15,7 +15,7 @@ export const WEEK_LENGTH = 7;
 /** Below this, a bar carrying a real measurement would be invisible. */
 const MIN_VISIBLE_PERCENT = 3;
 
-const LOCALE: Record<Language, string> = { en: "en-GB", fr: "fr-FR" };
+export const LOCALE: Record<Language, string> = { en: "en-GB", fr: "fr-FR" };
 
 /**
  * A day with no bar is a day nobody browsed **or** a day the storage never held —

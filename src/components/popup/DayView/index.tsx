@@ -1,10 +1,14 @@
+import { useState } from "react";
 import type { DailyRecord } from "../../../session/types";
 import type { Language, Translations } from "../../../i18n/types";
 import { StatsGrid } from "./StatsGrid";
 import { DomainChart } from "./DomainChart";
 import { WeekChart } from "./WeekChart";
+import type { DaySelection } from "./daySelection";
+import { FOLLOW_TODAY, formatDayHeading, resolveShownDay, selectDay } from "./daySelection";
 
 type Props = {
+  /** Today's live record; the view shows it unless a past day is selected in the week chart. */
   record: DailyRecord;
   /** Every stored day, for the week section — the panel reads, it never writes. */
   days: readonly DailyRecord[];
@@ -34,29 +38,57 @@ export default function DayView({
   exportFailed,
   t,
 }: Props) {
-  const loadCount = record.visits.length;
+  // Not persisted: reopening the panel, or coming back from another tab, starts on today.
+  const [selection, setSelection] = useState<DaySelection>(FOLLOW_TODAY);
+  const shown = resolveShownDay(selection, record, days);
+  const loadCount = shown.record.visits.length;
 
   return (
     <div
       aria-busy={isLoading}
       className={`flex flex-col gap-2.5 transition-opacity duration-150 motion-reduce:transition-none ${isLoading ? "opacity-60" : "opacity-100"}`}
     >
+      {!shown.isToday && (
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-[10px] font-semibold text-stone-600 uppercase tracking-widest">
+            {formatDayHeading(shown.record.date, language)}
+          </h2>
+          <button
+            type="button"
+            onClick={() => setSelection(FOLLOW_TODAY)}
+            className="text-[11px] font-medium text-green-700 underline underline-offset-2 cursor-pointer hover:text-green-800"
+          >
+            {t.history.backToToday}
+          </button>
+        </div>
+      )}
+
       <StatsGrid
-        totalCarbon={record.totalCarbon}
-        totalMetrics={record.totalMetrics}
+        totalCarbon={shown.record.totalCarbon}
+        note={shown.isToday ? t.stats.running : t.stats.dayComplete}
+        totalMetrics={shown.record.totalMetrics}
         loadCount={loadCount}
         t={t}
       />
 
       {loadCount > 0 ? (
-        <DomainChart record={record} t={t} />
+        <DomainChart record={shown.record} t={t} />
       ) : (
         <p className="text-center text-stone-500 text-sm py-4">{t.noData}</p>
       )}
 
       {/* On the data, not on the preference: a user who just narrowed the window
           still has days until the next purge. */}
-      {days.length > 1 && <WeekChart days={days} today={today} language={language} t={t} />}
+      {days.length > 1 && (
+        <WeekChart
+          days={days}
+          today={today}
+          selectedDate={shown.record.date}
+          onSelect={(date) => setSelection(selectDay(date, record.date))}
+          language={language}
+          t={t}
+        />
+      )}
 
       <button
         type="button"

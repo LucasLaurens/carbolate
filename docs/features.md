@@ -43,7 +43,7 @@ A doughnut chart displays the **5 most CO₂-intensive domains** for the day.
 
 ### Last seven days
 
-Under the doughnut, seven bars — one per day, oldest first, today outlined — each carrying its
+Under the doughnut, seven bars — one per day, oldest first, the shown day outlined — each carrying its
 total in grams above it and its short weekday name below. Bar colour is the **daily** sobriety
 grade; there is no vertical axis, and no grade on the week itself.
 
@@ -56,6 +56,18 @@ grade; there is no vertical axis, and no grade on the week itself.
   wide in a 320px panel.
 - The whole section is **absent** while storage holds a single day, so there is no empty state
   to read.
+
+#### A day's detail
+
+Clicking a measured bar (or focusing it and pressing Enter / Space) switches the **whole view**
+to that day: CO₂ card and sobriety grade, metrics strip, third-party and cache rows, top domains.
+
+- A heading gives the full date (`Tuesday 8 December` / `mardi 8 décembre`) with a **Back to
+  today** link; the note under the total reads _Day complete_ instead of the running-total note.
+- The selected bar is outlined and pressed (`aria-pressed`); today keeps its bold label and stripes.
+- A day without measure is not a button: there is no record to show.
+- The choice is not saved: reopening the panel, or coming back from another tab, starts on today.
+  A selected day purged by retention while the panel is open returns the view to today.
 
 Under the bars, one line gives the change against the previous week — `▼ −18% vs. previous week`
 — as a **sliding** seven days against the seven before them, matching the bars above it. It is a

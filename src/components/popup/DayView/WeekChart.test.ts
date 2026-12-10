@@ -21,9 +21,16 @@ const WEEK = [
   day("2026-12-10", 38.7),
 ];
 
-const renderWeek = (language: "en" | "fr"): string =>
+const renderWeek = (language: "en" | "fr", selectedDate = "2026-12-10"): string =>
   renderToStaticMarkup(
-    createElement(WeekChart, { days: WEEK, today: TODAY, language, t: getTranslations(language) }),
+    createElement(WeekChart, {
+      days: WEEK,
+      today: TODAY,
+      selectedDate,
+      onSelect: () => {},
+      language,
+      t: getTranslations(language),
+    }),
   );
 
 // A bar is the rounded-top block; the track around it carries a height too.
@@ -59,5 +66,25 @@ describe("WeekChart", () => {
     // Assert
     expect(english).toContain("in progress");
     expect(french).toContain("en cours");
+  });
+
+  it("makes every measured day a button, and leaves a day without measure inert", () => {
+    // Act
+    const markup = renderWeek("en");
+
+    // Assert — five measured days, the weekend has nothing to show
+    expect(markup.match(/<button/g)).toHaveLength(WEEK.length);
+  });
+
+  it("presses only the selected day", () => {
+    // Act
+    const markup = renderWeek("en", "2026-12-08");
+    const pressed = Array.from(
+      markup.matchAll(/<button[^>]*aria-pressed="true"[^>]*aria-label="([^"]*)"/g),
+      (match) => match[1],
+    );
+
+    // Assert
+    expect(pressed).toEqual(["2026-12-08: 74.2 g CO₂"]);
   });
 });

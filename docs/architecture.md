@@ -38,7 +38,8 @@ src/
 │       │   ├── types.ts            # StatColor, DomainData types
 │       │   ├── StatsGrid.tsx       # CO₂ card + metrics strip + the avoided-CO₂ row
 │       │   ├── DomainChart.tsx     # Doughnut chart — top 5 domains by CO₂
-│       │   ├── WeekChart.tsx       # Seven day bars in plain divs — absent below two stored days
+│       │   ├── WeekChart.tsx       # Seven day bars, measured days are buttons — absent below two stored days
+│       │   ├── daySelection.ts     # Which day the view shows: follow today, or a pinned past day
 │       │   └── weekBars.ts         # buildWeekBars() — the pure series behind WeekChart
 │       │   └── utils.ts            # Presentation only: colours, badges, formatCo2(), aggregateDomains()
 │       ├── SettingsView.tsx        # Preferences form
