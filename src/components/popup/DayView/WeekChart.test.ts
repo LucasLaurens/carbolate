@@ -134,4 +134,15 @@ describe("WeekChart", () => {
     );
     expect(empty).not.toBe(measured);
   });
+
+  it("draws the selected day's outline inside its bar, never past its edges", () => {
+    // Act
+    const markup = renderWeek("en", "2026-12-10");
+    const selected = /class="([^"]*\brounded-t\b[^"]*\boutline-2\b[^"]*)"/.exec(markup)?.[1] ?? "";
+
+    // Assert — a positive offset drew the frame 3px outside the bar: wider than
+    // the others and over the weekday below
+    expect(selected.split(" ")).toContain("-outline-offset-2");
+    expect(selected).not.toMatch(/(^|\s)outline-offset-/);
+  });
 });

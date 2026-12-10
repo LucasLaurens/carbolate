@@ -109,7 +109,8 @@ function BarBody({
               </span>
               <div
                 className={`absolute inset-x-0 bottom-0 rounded-t transition-opacity group-hover:opacity-80 motion-reduce:transition-none ${SOBRIETY_FILL_CLASS[bar.color]} ${
-                  isSelected ? "outline-2 outline-offset-1 outline-stone-800" : ""
+                  // Inset: an outline past the edges made the selected bar look wider than the rest.
+                  isSelected ? "outline-2 -outline-offset-2 outline-stone-800" : ""
                 }`}
                 style={{
                   height: `${computeBarHeightPx(bar.heightPercent)}px`,
