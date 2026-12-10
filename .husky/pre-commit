@@ -1,10 +1,3 @@
-# Every commit is authored and committed by LucasLaurens, never a work (Heyteam) or AI identity.
-# Name and address are both pinned: GitHub attributes a commit by its address.
-for ident in "$(git var GIT_AUTHOR_IDENT)" "$(git var GIT_COMMITTER_IDENT)"; do
-  case "$ident" in
-    "LucasLaurens <lucaslaurens.74@gmail.com>"*) ;;
-    *) echo "Refused: commit identity must be LucasLaurens <lucaslaurens.74@gmail.com>, got: ${ident% * *}" >&2; exit 1 ;;
-  esac
-done
+sh scripts/check-commit-identity.sh || exit 1
 
 npx lint-staged

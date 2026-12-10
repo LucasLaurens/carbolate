@@ -1,0 +1,26 @@
+name: Proposition
+description: Proposer une évolution à développer / Suggest something to build
+labels: ["enhancement", "à trier"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Chaque proposition est triée par le mainteneur. Attends le label « accepté » avant d'ouvrir une PR.
+        Every proposal is triaged by the maintainer. Wait for the « accepté » label before opening a PR.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Le besoin / The problem
+      description: Ce qui manque ou gêne aujourd'hui, et pour qui. / What is missing or in the way today, and for whom.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: La proposition / The proposal
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées / Alternatives considered

@@ -1,5 +1,7 @@
 # Licence du dépôt : propriétaire, tous droits réservés
 
+> **Remplacée** le 2026-12-10 par [GPL-3.0](2026-12-10-licence-gpl-3.md).
+
 **Contexte** : le dépôt est privé et n'a jamais porté de fichier `LICENSE` — `gh repo view` renvoie `licenseInfo: null`. Rien ne l'exigeait tant que le code ne quittait pas la machine.
 
 La soumission à AMO change ça. Mozilla impose de fournir les sources quand l'extension expédie du code construit ou bundlé, ce qui est le cas de Carbolate — d'où `npm run package:sources`, qui fait un `git archive` de `HEAD`. Le formulaire de soumission d'un add-on comporte par ailleurs un champ licence obligatoire. La question n'était donc plus « faut-il une licence » mais « sous quelle licence ce code est-il remis au relecteur ».
