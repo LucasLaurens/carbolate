@@ -91,6 +91,22 @@ describe("privacy policy", () => {
     },
   );
 
+  it.each(LANGUAGES)(
+    "carries one effective date in %s: panel, published page, AMO copy",
+    (lang) => {
+      // Arrange — the AMO form is pasted from marketing/, the store links to docs/privacy/
+      const { effective } = PRIVACY_POLICY[lang];
+      const amoCopy = readFileSync(
+        new URL(`../../marketing/amo-privacy-policy-${lang}.txt`, import.meta.url),
+        "utf8",
+      );
+
+      // Assert — a date changed in one place and not the others is how they drifted
+      expect(publishedText).toContain(normalize(effective));
+      expect(amoCopy).toContain(effective);
+    },
+  );
+
   it("gives the same contact address in the extension and on the page", () => {
     // Act
     const inPanel = LANGUAGES.map((lang) => {
