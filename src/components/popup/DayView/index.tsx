@@ -68,11 +68,12 @@ export default function DayView({
         note={shown.isToday ? t.stats.running : t.stats.dayComplete}
         totalMetrics={shown.record.totalMetrics}
         loadCount={loadCount}
+        language={language}
         t={t}
       />
 
       {loadCount > 0 ? (
-        <DomainChart record={shown.record} t={t} />
+        <DomainChart record={shown.record} language={language} t={t} />
       ) : (
         <p className="text-center text-stone-500 text-sm py-4">{t.noData}</p>
       )}

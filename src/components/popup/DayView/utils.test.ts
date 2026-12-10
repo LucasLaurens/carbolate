@@ -58,33 +58,33 @@ describe("getCarbonEquivalence — English", () => {
   const eq = en.equivalences;
 
   it("returns empty string for 0g", () => {
-    expect(getCarbonEquivalence(0, eq)).toBe("");
+    expect(getCarbonEquivalence(0, eq, "en")).toBe("");
   });
 
   it("returns email count below 1g", () => {
-    expect(getCarbonEquivalence(0.3, eq)).toBe("≈ 1 email");
-    expect(getCarbonEquivalence(0.9, eq)).toBe("≈ 3 emails");
+    expect(getCarbonEquivalence(0.3, eq, "en")).toBe("≈ 1 email");
+    expect(getCarbonEquivalence(0.9, eq, "en")).toBe("≈ 3 emails");
   });
 
   it("returns streaming minutes from 1g to 54g (at 55g/h)", () => {
-    expect(getCarbonEquivalence(27.5, eq)).toBe("≈ 30 min HD streaming");
-    expect(getCarbonEquivalence(54, eq)).toBe("≈ 59 min HD streaming");
+    expect(getCarbonEquivalence(27.5, eq, "en")).toBe("≈ 30\u00A0min HD streaming");
+    expect(getCarbonEquivalence(54, eq, "en")).toBe("≈ 59\u00A0min HD streaming");
   });
 
   it("returns streaming hours from 55g to 549g", () => {
-    expect(getCarbonEquivalence(55, eq)).toBe("≈ 1.0h HD streaming");
-    expect(getCarbonEquivalence(110, eq)).toBe("≈ 2.0h HD streaming");
-    expect(getCarbonEquivalence(528, eq)).toBe("≈ 9.6h HD streaming");
+    expect(getCarbonEquivalence(55, eq, "en")).toBe("≈ 1.0\u00A0h HD streaming");
+    expect(getCarbonEquivalence(110, eq, "en")).toBe("≈ 2.0\u00A0h HD streaming");
+    expect(getCarbonEquivalence(528, eq, "en")).toBe("≈ 9.6\u00A0h HD streaming");
   });
 
   it("returns km by car from 550g to 5999g (at 120g/km)", () => {
-    expect(getCarbonEquivalence(550, eq)).toBe("≈ 4.6 km by car");
-    expect(getCarbonEquivalence(1200, eq)).toBe("≈ 10.0 km by car");
+    expect(getCarbonEquivalence(550, eq, "en")).toBe("≈ 4.6\u00A0km by car");
+    expect(getCarbonEquivalence(1200, eq, "en")).toBe("≈ 10.0\u00A0km by car");
   });
 
   it("returns km by plane at 6000g and above (at 230g/km)", () => {
-    expect(getCarbonEquivalence(6000, eq)).toBe("≈ 26.1 km by plane");
-    expect(getCarbonEquivalence(11500, eq)).toBe("≈ 50.0 km by plane");
+    expect(getCarbonEquivalence(6000, eq, "en")).toBe("≈ 26.1\u00A0km by plane");
+    expect(getCarbonEquivalence(11500, eq, "en")).toBe("≈ 50.0\u00A0km by plane");
   });
 });
 
@@ -92,19 +92,19 @@ describe("getCarbonEquivalence — French", () => {
   const eq = fr.equivalences;
 
   it("returns streaming minutes in French word order", () => {
-    expect(getCarbonEquivalence(27.5, eq)).toBe("≈ 30 min streaming HD");
+    expect(getCarbonEquivalence(27.5, eq, "fr")).toBe("≈ 30\u00A0min streaming HD");
   });
 
-  it("returns streaming hours in French", () => {
-    expect(getCarbonEquivalence(110, eq)).toBe("≈ 2.0h streaming HD");
+  it("returns streaming hours in French, with a decimal comma", () => {
+    expect(getCarbonEquivalence(110, eq, "fr")).toBe("≈ 2,0\u00A0h streaming HD");
   });
 
   it("returns km en voiture in French", () => {
-    expect(getCarbonEquivalence(550, eq)).toBe("≈ 4.6 km en voiture");
+    expect(getCarbonEquivalence(550, eq, "fr")).toBe("≈ 4,6\u00A0km en voiture");
   });
 
   it("returns km en avion in French", () => {
-    expect(getCarbonEquivalence(6000, eq)).toBe("≈ 26.1 km en avion");
+    expect(getCarbonEquivalence(6000, eq, "fr")).toBe("≈ 26,1\u00A0km en avion");
   });
 });
 

@@ -142,6 +142,8 @@ cache actually spared something.
 
 The entire UI supports **English and French**. The active language is stored in `Preferences.language` and persisted in `chrome.storage.local`. Switching language is instant with no page reload.
 
+Every figure follows the language's notation through `Intl` (`src/i18n/format.ts`): `38,7 g`, `6 169`, `35,6 Mo` in French, `38.7 g`, `6,169`, `35.6 MB` in English. A no-break space keeps each unit on its number's line, and dates are named (`jeu. 10 déc.` / `Thu 10 Dec`) rather than printed as the stored `YYYY-MM-DD`. The CSV export keeps machine notation (dot decimals, ISO dates) on purpose: it is read by spreadsheets, not people. The tabs are sized to their labels and spread edge to edge, so the longer French labels never touch.
+
 ### CSV export
 
 - Generates a `carbolate-export-YYYY-MM-DD.csv` file downloaded via `chrome.downloads`

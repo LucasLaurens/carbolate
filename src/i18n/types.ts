@@ -40,7 +40,8 @@ export type Translations = {
      * report a size of zero, so a byte share would under-report the most opaque
      * trackers. The wording must not let it read as a share of the CO₂ figure.
      */
-    thirdParty: (third: number, total: number) => string;
+    /** Both counts arrive formatted for the panel language. */
+    thirdParty: (third: string, total: string) => string;
     /**
      * Says the figure is a counter, not a closed balance. Without it, a user who
      * reopens the panel and finds a higher number reads a bug — the totals only
@@ -48,7 +49,9 @@ export type Translations = {
      */
     running: string;
   };
-  chart: { title: string };
+  /** The unit after a data size: "MB" and "Mo" are the same thing, spelled per language. */
+  units: { megabytes: string };
+  chart: { title: string; sliceTooltip: (domain: string, grams: string) => string };
   /**
    * The seven-day section. `barTooltip` and `noMeasure` name each bar for a
    * screen reader, and double as its hover title: the value drawn above it is

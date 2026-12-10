@@ -3,6 +3,7 @@ import type { Language } from "../../../i18n/types";
 import type { SobrietyColor } from "../../../carbon/sobriety";
 import { SOBRIETY_COLOR, gradeSobrietyLevel } from "../../../carbon/sobriety";
 import { toDailyDate } from "../../../utils/clock";
+import { LOCALE } from "../../../i18n/format";
 
 /**
  * Seven days, not a window following `retentionDays`. At the panel's 288 usable
@@ -14,8 +15,6 @@ export const WEEK_LENGTH = 7;
 
 /** Below this, a bar carrying a real measurement would be invisible. */
 const MIN_VISIBLE_PERCENT = 3;
-
-export const LOCALE: Record<Language, string> = { en: "en-GB", fr: "fr-FR" };
 
 /**
  * A day with no bar is a day nobody browsed **or** a day the storage never held —

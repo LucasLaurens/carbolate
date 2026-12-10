@@ -4,6 +4,8 @@ import type { EquivalenceTranslations, WorldComparisonTranslations } from "../..
 import type { SobrietyLevel } from "../../../carbon/sobriety";
 import { SOBRIETY_COLOR, gradeSobrietyLevel } from "../../../carbon/sobriety";
 import { compareToDailyReference } from "../../../carbon/worldComparison";
+import type { Language } from "../../../i18n/types";
+import { formatOneDecimal } from "../../../i18n/format";
 
 /**
  * Domains are ranked by CO₂, so the palette is a ramp: the green accent on the
@@ -80,12 +82,6 @@ export function getCarbonLevel(totalCo2: number): CarbonLevel {
   return { color: SOBRIETY_COLOR[level], badge: LEVEL_MEDALS[level], level };
 }
 
-export function formatCo2(value: number): string {
-  if (value >= 10) return value.toFixed(1);
-  if (value >= 1) return value.toFixed(2);
-  return value.toFixed(3);
-}
-
 // Reference values
 // ADEME 2023: email without attachment ≈ 0.3 gCO₂e
 const EMAIL_G = 0.3;
@@ -96,7 +92,11 @@ const CAR_G_PER_KM = 120;
 // ADEME 2023: short-haul flight per passenger including radiative forcing ≈ 230 gCO₂e/km
 const FLIGHT_G_PER_KM = 230;
 
-export function getCarbonEquivalence(gCO2: number, eq: EquivalenceTranslations): string {
+export function getCarbonEquivalence(
+  gCO2: number,
+  eq: EquivalenceTranslations,
+  language: Language,
+): string {
   if (gCO2 === 0) return "";
   if (gCO2 < 1) {
     const n = Math.max(1, Math.round(gCO2 / EMAIL_G));
@@ -107,12 +107,12 @@ export function getCarbonEquivalence(gCO2: number, eq: EquivalenceTranslations):
     return eq.streamingMin(min);
   }
   if (gCO2 < 10 * STREAMING_HD_G_PER_H) {
-    return eq.streamingH((gCO2 / STREAMING_HD_G_PER_H).toFixed(1));
+    return eq.streamingH(formatOneDecimal(gCO2 / STREAMING_HD_G_PER_H, language));
   }
   if (gCO2 < 50 * CAR_G_PER_KM) {
-    return eq.car((gCO2 / CAR_G_PER_KM).toFixed(1));
+    return eq.car(formatOneDecimal(gCO2 / CAR_G_PER_KM, language));
   }
-  return eq.flight((gCO2 / FLIGHT_G_PER_KM).toFixed(1));
+  return eq.flight(formatOneDecimal(gCO2 / FLIGHT_G_PER_KM, language));
 }
 
 /**

@@ -9,12 +9,16 @@ export const en: Translations = {
     requests: "Requests",
     pageLoads: "Page loads",
     running: "Running total, resets at midnight",
-    thirdParty: (third: number, total: number) =>
+    thirdParty: (third: string, total: string) =>
       `${third} of ${total} requests come from third parties`,
     avoided: "avoided by the cache",
     dayComplete: "Day complete",
   },
-  chart: { title: "Top domains by CO₂" },
+  units: { megabytes: "MB" },
+  chart: {
+    title: "Top domains by CO₂",
+    sliceTooltip: (domain: string, grams: string) => `${domain}: ${grams}\u00A0g CO₂`,
+  },
   history: {
     title: "Last 7 days",
     barTooltip: (date: string, grams: string) => `${date}: ${grams} g CO₂`,
@@ -41,10 +45,10 @@ export const en: Translations = {
   },
   equivalences: {
     emails: (n) => `≈ ${n} email${n > 1 ? "s" : ""}`,
-    streamingMin: (n) => `≈ ${n} min HD streaming`,
-    streamingH: (h) => `≈ ${h}h HD streaming`,
-    car: (km) => `≈ ${km} km by car`,
-    flight: (km) => `≈ ${km} km by plane`,
+    streamingMin: (n) => `≈ ${n}\u00A0min HD streaming`,
+    streamingH: (h) => `≈ ${h}\u00A0h HD streaming`,
+    car: (km) => `≈ ${km}\u00A0km by car`,
+    flight: (km) => `≈ ${km}\u00A0km by plane`,
   },
   worldComparison: {
     wellBelow: "well below the daily average",

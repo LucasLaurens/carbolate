@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import Chart from "chart.js/auto";
 import type { DailyRecord } from "../../../session/types";
-import type { Translations } from "../../../i18n/types";
-import { CHART_COLORS, formatCo2, aggregateDomains } from "./utils";
+import type { Language, Translations } from "../../../i18n/types";
+import { formatCo2 } from "../../../i18n/format";
+import { CHART_COLORS, aggregateDomains } from "./utils";
 
 const TOP_DOMAINS = 5;
 
@@ -27,9 +28,20 @@ function selectTopDomains(record: DailyRecord): DomainSlice[] {
  * roughly twice a second, which reads as a panel reloading rather than a figure
  * moving.
  */
-function useChart(canvasRef: React.RefObject<HTMLCanvasElement | null>, record: DailyRecord) {
+type DescribeSlice = (slice: DomainSlice) => string;
+
+function useChart(
+  canvasRef: React.RefObject<HTMLCanvasElement | null>,
+  record: DailyRecord,
+  describeSlice: DescribeSlice,
+) {
   const chartRef = useRef<Chart | null>(null);
   const slicesRef = useRef<DomainSlice[]>([]);
+  // The language can change under a chart that is never rebuilt: the tooltip reads the latest.
+  const describeRef = useRef(describeSlice);
+  useEffect(() => {
+    describeRef.current = describeSlice;
+  });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -57,10 +69,10 @@ function useChart(canvasRef: React.RefObject<HTMLCanvasElement | null>, record: 
             callbacks: {
               // Read through the ref, not a captured array: the slices change
               // under a chart that is never rebuilt.
-              label: (ctx) => {
-                const raw = slicesRef.current[ctx.dataIndex]?.totalCo2 ?? 0;
-                return `${ctx.label}: ${formatCo2(raw)}g CO₂`;
-              },
+              label: (ctx) =>
+                describeRef.current(
+                  slicesRef.current[ctx.dataIndex] ?? { domain: ctx.label, totalCo2: 0 },
+                ),
             },
           },
         },
@@ -88,11 +100,13 @@ function useChart(canvasRef: React.RefObject<HTMLCanvasElement | null>, record: 
   }, [record]);
 }
 
-type DomainChartProps = { record: DailyRecord; t: Translations };
+type DomainChartProps = { record: DailyRecord; language: Language; t: Translations };
 
-export function DomainChart({ record, t }: DomainChartProps) {
+export function DomainChart({ record, language, t }: DomainChartProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  useChart(canvasRef, record);
+  useChart(canvasRef, record, (slice) =>
+    t.chart.sliceTooltip(slice.domain, formatCo2(slice.totalCo2, language)),
+  );
 
   return (
     <div className="bg-white border border-stone-200 rounded-xl p-4">

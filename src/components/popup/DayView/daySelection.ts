@@ -1,6 +1,6 @@
 import type { DailyRecord } from "../../../session/types";
 import type { Language } from "../../../i18n/types";
-import { LOCALE } from "./weekBars";
+import { LOCALE } from "../../../i18n/format";
 
 /**
  * Which day the view shows. "Follows today" is its own case rather than today's

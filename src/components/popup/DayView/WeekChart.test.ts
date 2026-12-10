@@ -85,6 +85,15 @@ describe("WeekChart", () => {
     );
 
     // Assert
-    expect(pressed).toEqual(["2026-12-08: 74.2 g CO₂"]);
+    expect(pressed).toEqual(["Tue 8 Dec: 74.2 g CO₂"]);
+  });
+
+  it("writes values and dates in French notation for a French panel", () => {
+    // Act
+    const markup = renderWeek("fr");
+
+    // Assert — a decimal comma above the bars, a named day in the tooltip
+    expect(markup).toContain(">38,7<");
+    expect(markup).toContain('aria-label="mar. 8 déc. : 74,2 g CO₂"');
   });
 });
