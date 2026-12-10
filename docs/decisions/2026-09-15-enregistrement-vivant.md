@@ -31,6 +31,16 @@ Faits qui ont contraint les réponses :
    panneau ne paraît pas plus vivant ; au-dessus, la rafale qui suit un `load` devient une
    écriture par ressource.
 
+   **Envoi conditionnel** (ajout du 2026-12-10, [#63](https://github.com/LucasLaurens/carbolate/issues/63)).
+   Le lot partait à chaque tick de chaque onglet, même caché et sans changement : 15 onglets,
+   180 messages par minute, chacun relisant et réécrivant tout l'historique. Désormais
+   `VisitAccumulator` décide : `takeReport` n'envoie que si une ressource, la navigation ou une
+   fenêtre visible a changé depuis le dernier envoi ; `takeHeartbeatReport` y ajoute, pour un
+   onglet caché, un envoi au plus par minute (`HIDDEN_REPORT_INTERVAL_MS`). Le tick reste
+   actif en arrière-plan plutôt que suspendu : un onglet caché qui charge encore (messagerie,
+   flux) puis est déchargé par le navigateur sans `pagehide` perdrait sinon tout ce qu'il a
+   chargé caché. Les totaux étant cumulatifs, un envoi sauté ne perd rien : le suivant le porte.
+
 3. **Delta cumulatif, jamais incrémental.** `upsertVisit` remplace déjà une visite connue,
    donc aucun code nouveau ; surtout, `chrome.runtime.sendMessage` ne promet ni la livraison
    ni l'unicité. En cumulatif un message rejoué est sans effet et un message perdu est

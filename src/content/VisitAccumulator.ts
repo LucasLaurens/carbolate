@@ -6,6 +6,18 @@ import {
 } from "../performance/PageMetrics";
 
 /**
+ * How often a **hidden** page that keeps fetching may report. A visible page
+ * reports at every heartbeat, its screen time grows; a hidden one is usually
+ * idle, and when it is not (a mail client polling, a feed) a minute is plenty
+ * for figures nobody is looking at. The final report at `pagehide` carries the
+ * rest.
+ */
+export const HIDDEN_REPORT_INTERVAL_MS = 60_000;
+
+/** What a flush sends, or nothing: a report identical to the last one would only wake the background. */
+export type VisitReport = { due: true; measurement: PageMeasurement } | { due: false };
+
+/**
  * What one page visit has measured so far, kept in the page itself.
  *
  * It lives here rather than in the background because the background is a
@@ -22,19 +34,25 @@ export class VisitAccumulator {
   private accumulatedVisibleMs = 0;
   private visible: boolean;
   private lastVisibilityChangeMs: number;
+  /** Something other than visible time changed since the last report. */
+  private changedSinceReport = false;
+  private lastReportMs: number;
 
   constructor(startedVisible: boolean, startedAtMs: number) {
     this.visible = startedVisible;
     this.lastVisibilityChangeMs = startedAtMs;
+    this.lastReportMs = startedAtMs;
   }
 
   /** O(1) — one entry, folded the moment it exists. */
   addResource(timing: ResourceTiming): void {
     this.measurement = addResourceTiming(this.measurement, timing);
+    this.changedSinceReport = true;
   }
 
   recordNavigation(navigation: NavigationTiming | undefined): void {
     this.measurement = withLoadDuration(this.measurement, navigation);
+    this.changedSinceReport = true;
   }
 
   /**
@@ -53,6 +71,31 @@ export class VisitAccumulator {
     this.accumulatedVisibleMs += atMs - this.lastVisibilityChangeMs;
     this.visible = false;
     this.lastVisibilityChangeMs = atMs;
+    this.changedSinceReport = true;
+  }
+
+  /**
+   * For the events that must not wait — load, hidden, pagehide: the totals if
+   * anything changed since the last report, nothing otherwise. Totals are
+   * cumulative, so a skipped report loses nothing: the next one carries it.
+   *
+   * O(1) time and space.
+   */
+  takeReport(atMs: number): VisitReport {
+    const visibleTimeGrew = this.visible && atMs > this.lastReportMs;
+    if (!this.changedSinceReport && !visibleTimeGrew) return { due: false };
+
+    this.changedSinceReport = false;
+    this.lastReportMs = atMs;
+    return { due: true, measurement: this.readMeasurement(atMs) };
+  }
+
+  /** For the periodic heartbeat: as `takeReport`, held to one a minute while hidden. O(1). */
+  takeHeartbeatReport(atMs: number): VisitReport {
+    if (!this.visible && atMs - this.lastReportMs < HIDDEN_REPORT_INTERVAL_MS) {
+      return { due: false };
+    }
+    return this.takeReport(atMs);
   }
 
   /**

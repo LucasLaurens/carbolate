@@ -5,6 +5,7 @@ import type { PageObservation } from "../intake/MetricsIntake";
 import { createMetricsStore } from "../session/store";
 import type { DailyRecordsStore, MetricsStore } from "../session/types";
 import { getTranslations } from "../i18n";
+import { VisitAccumulator } from "../content/VisitAccumulator";
 import { refreshBadge } from "./badge";
 import type { BadgeSurface } from "./badge";
 import { FixedClock } from "../../test/fakes/FixedClock";
@@ -128,6 +129,42 @@ for (const scenario of SCENARIOS) {
   });
 }
 console.table(report);
+
+/**
+ * How many of those flushes reach the background: fifteen tabs over ten minutes,
+ * one visible, ten hidden and idle, four hidden and polling every heartbeat.
+ * Before #63 every tab sent at every five-second tick, whatever had changed.
+ */
+const HEARTBEAT_MS = 5_000;
+const MINUTES = 10;
+const tabs = [
+  ...Array.from({ length: 1 }, () => ({ kind: "visible", polls: false, visible: true })),
+  ...Array.from({ length: 10 }, () => ({ kind: "hidden idle", polls: false, visible: false })),
+  ...Array.from({ length: 4 }, () => ({ kind: "hidden polling", polls: true, visible: false })),
+];
+const sentPerKind = new Map<string, number>();
+for (const tab of tabs) {
+  const accumulator = new VisitAccumulator(tab.visible, 0);
+  accumulator.addResource({ transferSize: 50_000, thirdParty: false });
+  accumulator.recordNavigation({ duration: 1_000 });
+  let sent = accumulator.takeReport(0).due ? 1 : 0;
+  for (let at = HEARTBEAT_MS; at <= MINUTES * 60_000; at += HEARTBEAT_MS) {
+    if (tab.polls) accumulator.addResource({ transferSize: 800, thirdParty: true });
+    if (accumulator.takeHeartbeatReport(at).due) sent++;
+  }
+  sentPerKind.set(tab.kind, (sentPerKind.get(tab.kind) ?? 0) + sent);
+}
+const ticksPerTab = (MINUTES * 60_000) / HEARTBEAT_MS;
+console.table(
+  [...sentPerKind].map(([kind, sent]) => {
+    const count = tabs.filter((tab) => tab.kind === kind).length;
+    return {
+      tabs: `${count} ${kind}`,
+      "messages/min before": (count * ticksPerTab) / MINUTES,
+      "messages/min after": Math.round((sent / MINUTES) * 10) / 10,
+    };
+  }),
+);
 
 for (const scenario of SCENARIOS) {
   const harness = harnesses.get(scenario.name)!;
