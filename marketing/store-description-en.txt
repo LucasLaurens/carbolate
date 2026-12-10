@@ -16,27 +16,37 @@ All of it is converted into grams of CO₂ equivalent (gCO₂e) using published 
 
 YOUR DAY AT A GLANCE
 
-• A daily counter that climbs as you browse and resets at midnight
-• A clear grade: Sober, Moderate, Intensive or Excessive
+• Today's total, live, moved into your history at midnight
+• A clear grade on a four-level scale: Sober, Moderate, Intensive or Excessive, with their thresholds
+• How much of that total comes from the network, the device and the screen
 • A concrete equivalent: emails, hours of streaming, kilometres by car or by plane
-• Where you stand against an average day of browsing (120 gCO₂e, ADEME 2023 / The Shift Project 2022)
+• Where you stand against an average internet user's day (120 gCO₂e, ADEME 2023 / The Shift Project 2022)
 • Your grade for the day right on the toolbar icon
 
 
 WHAT PAGES REALLY LOAD
 
 • Page loads, requests and data transferred
-• The share of requests that came from third parties
-• The CO₂ saved by the browser cache
-• Your 5 heaviest sites of the day
+• The share of requests that came from third parties, as a percentage
+• The CO₂ spared by the browser cache
+• Your active screen time and the day's heaviest page
+• Your heaviest sites, the rest grouped under "Others"
 
 
-NEW: YOUR TREND
+YOUR TREND
 
 • Your last 7 days, one bar per day in the colour of its grade
+• NEW: click a day to see its full summary
 • The change against the previous week
-• History kept for your choice of 1 day, 7 days or everything
+• History kept for your choice of 1 day, 7 days (default) or everything
 • CSV export of your whole history, and if you want, an automatic export before anything is deleted
+
+
+BUILT FOR YOUR BROWSER
+
+• Light: a page that does not change sends nothing, and a visit no longer re-reads your whole history
+• Side panel (Chrome) or sidebar (Firefox): the content follows its width
+• In English or French depending on your browser's language, numbers, units and dates included
 
 
 PRIVACY
@@ -44,7 +54,7 @@ PRIVACY
 • 100% local: everything stays in your browser
 • No account, no server, no tracker, no network request
 • Even sorting requests into third-party or not happens inside the page: only counts are stored, never the sites met
-• Interface in English and French
+• Open source under the GPL-3.0 licence: github.com/LucasLaurens/carbolate
 
 
 AN HONEST NUMBER
@@ -54,7 +64,7 @@ Carbolate measures what a browser can actually observe. The power drawn by serve
 
 LIMITATIONS
 
-• Internal browser pages (chrome://, about:, file://) are not measured
+• Internal browser pages (chrome://, about:, file://, extension store pages) are not measured
 • Tabs opened before installing must be reloaded to be measured
 
 
