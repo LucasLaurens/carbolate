@@ -37,6 +37,18 @@ npm run package:all       # Store-ready zips (Chromium, Firefox, sources)
 
 Load unpacked: `chrome://extensions` → _Load unpacked_ → `dist/`, or `about:debugging` → _Load Temporary Add-on_ → `dist/manifest.json`.
 
+## Contributing
+
+Issues and pull requests are welcome, in English or French. Open an issue first: the maintainer
+triages every one, and work starts once it is labelled `accepté`. See [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## Licence
+
+Copyright (c) 2026 Lucas Laurens. Distributed under the [GNU General Public License v3.0](./LICENSE):
+you may use, study, modify and share Carbolate, and a modified version you distribute must publish
+its source under the same licence, so its carbon figures stay auditable.
+See [the decision](./docs/decisions/2026-12-10-licence-gpl-3.md).
+
 ## Tech stack
 
 - **UI**: React 18 (class components), Tailwind CSS v4, chart.js

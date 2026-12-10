@@ -1,0 +1,35 @@
+name: Bug
+description: Quelque chose ne fonctionne pas comme prévu / Something does not work as expected
+labels: ["bug", "à trier"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce qui se passe / What happens
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ce qui était attendu / What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire / Steps to reproduce
+      placeholder: "1. …\n2. …"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Navigateur et version, version de Carbolate / Browser and version, Carbolate version
+      placeholder: "Firefox 146, Carbolate 2.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Captures / Screenshots
+      description: Sans données personnelles (domaines visités, adresses). / Without personal data.
