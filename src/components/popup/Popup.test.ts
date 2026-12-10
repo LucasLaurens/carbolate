@@ -42,3 +42,13 @@ describe("Popup width", () => {
     expect(root).not.toContain("w-80");
   });
 });
+
+describe("Popup contact", () => {
+  it("keeps the privacy contact out of the day view", () => {
+    // Act — the day view is the one that opens
+    const markup = renderOn("popup");
+
+    // Assert
+    expect(markup).not.toContain("mailto:");
+  });
+});

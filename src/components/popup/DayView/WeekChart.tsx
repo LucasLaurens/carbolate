@@ -1,22 +1,10 @@
 import type { DailyRecord } from "../../../session/types";
 import type { Language, Translations } from "../../../i18n/types";
-import type { SobrietyColor } from "../../../carbon/sobriety";
 import { buildWeekBars } from "./weekBars";
+import { SOBRIETY_FILL_CLASS } from "./utils";
 import type { WeekBar } from "./weekBars";
 import { computeWeeklyChange } from "./weeklyChange";
 import { formatCo2, formatShortDate } from "../../../i18n/format";
-
-/**
- * Written out rather than built from the colour name: Tailwind compiles the
- * stylesheet from the class names it can **read** in the sources, so a class
- * assembled at runtime has no rule behind it and paints nothing.
- */
-const BAR_CLASS: Record<SobrietyColor, string> = {
-  green: "bg-green-500",
-  yellow: "bg-yellow-500",
-  orange: "bg-orange-500",
-  red: "bg-red-500",
-};
 
 /**
  * The only box a bar's percentage refers to. The value above the bar and the day
@@ -120,7 +108,7 @@ function BarBody({
                 {formatCo2(bar.totalCo2, language)}
               </span>
               <div
-                className={`absolute inset-x-0 bottom-0 rounded-t transition-opacity group-hover:opacity-80 motion-reduce:transition-none ${BAR_CLASS[bar.color]} ${
+                className={`absolute inset-x-0 bottom-0 rounded-t transition-opacity group-hover:opacity-80 motion-reduce:transition-none ${SOBRIETY_FILL_CLASS[bar.color]} ${
                   isSelected ? "outline-2 outline-offset-1 outline-stone-800" : ""
                 }`}
                 style={{

@@ -14,7 +14,6 @@ import { StorageKey } from "../../storage/StorageKey";
 import DayView from "./DayView";
 import PrivacyView from "./PrivacyView";
 import SettingsView from "./SettingsView";
-import { PRIVACY_CONTACT } from "../../legal/privacy";
 
 type View = "day" | "settings" | "privacy";
 
@@ -246,15 +245,6 @@ export default class Popup extends Component<Props, State> {
           )}
           {view === "privacy" && <PrivacyView language={preferences.language} />}
         </main>
-
-        <footer className="px-4 pb-3 text-center">
-          <a
-            href={`mailto:${PRIVACY_CONTACT}`}
-            className="text-[11px] text-stone-500 underline underline-offset-2 hover:text-stone-700 transition-colors"
-          >
-            {PRIVACY_CONTACT}
-          </a>
-        </footer>
       </div>
     );
   }

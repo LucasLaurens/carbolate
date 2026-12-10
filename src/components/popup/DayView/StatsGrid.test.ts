@@ -37,7 +37,7 @@ describe("StatsGrid", () => {
     expect(markup).toContain(`38,7${NBSP}g`);
     expect(markup).toContain(`6${NARROW_NBSP}169`);
     expect(markup).toContain(`35,6${NBSP}Mo`);
-    expect(markup).toContain(`1${NARROW_NBSP}650 des 6${NARROW_NBSP}169 requêtes`);
+    expect(markup).toContain(`1${NARROW_NBSP}650 sur 6${NARROW_NBSP}169 requêtes`);
     expect(markup).toContain(`63,1${NBSP}g`);
   });
 
@@ -50,5 +50,48 @@ describe("StatsGrid", () => {
     expect(markup).toContain("6,169");
     expect(markup).toContain(`35.6${NBSP}MB`);
     expect(markup).toContain("1,650 of 6,169 requests");
+  });
+
+  it("leads the third-party row with its share of the requests", () => {
+    // Act
+    const french = renderDay("fr");
+    const english = renderDay("en");
+
+    // Assert — 1 650 of 6 169 is 27 %, the figure the row used to bury in a sentence
+    expect(french).toMatch(
+      new RegExp(`<strong[^>]*>27${NBSP}%</strong> des requêtes viennent de tiers`),
+    );
+    expect(english).toMatch(/<strong[^>]*>27%<\/strong> of requests come from third parties/);
+  });
+
+  it("says what the cache spared without a minus sign, and what that means", () => {
+    // Act
+    const markup = renderDay("fr");
+
+    // Assert — a minus read as a deduction from the total, which it never was
+    expect(markup).not.toContain("−");
+    expect(markup).toContain("épargnés grâce au cache");
+    expect(markup).toContain("Ce que ces pages auraient coûté sans le cache du navigateur");
+  });
+
+  it("places the day on the four-level scale, thresholds spelled out", () => {
+    // Act
+    const markup = renderDay("fr");
+
+    // Assert
+    expect(markup).toContain(
+      `aria-label="Niveau 1 sur 4 : Sobre &lt; 60${NBSP}g · Modéré &lt; 180${NBSP}g · Intensif &lt; 480${NBSP}g · Excessif ≥ 480${NBSP}g"`,
+    );
+  });
+
+  it("names the average it compares the day to, and where it comes from", () => {
+    // Act
+    const markup = renderDay("fr");
+
+    // Assert
+    expect(markup).toContain("moyenne d&#x27;un internaute");
+    expect(markup).toContain(
+      `≈ 120${NBSP}g de CO₂ par jour de navigation (ADEME 2023, Shift Project 2022)`,
+    );
   });
 });
