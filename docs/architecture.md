@@ -11,7 +11,7 @@ src/
 │
 ├── config/
 │   ├── types.ts                    # Preferences — retentionDays is the retention source of truth
-│   ├── preferences.ts              # Single source of truth: DEFAULT_PREFERENCES
+│   ├── preferences.ts              # Single source of truth: createDefaultPreferences(uiLanguage)
 │   └── retention.ts                # The retention rules: RETENTION_OPTIONS, isKept() and the derived alarm period
 │
 ├── background/

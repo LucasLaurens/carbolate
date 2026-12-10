@@ -185,9 +185,9 @@ Accessible via the "Settings" tab in the popup.
 
 #### Language (implemented)
 
-| Setting  | Values             | Default |
-| -------- | ------------------ | ------- |
-| Language | English / Français | English |
+| Setting  | Values             | Default                                                                  |
+| -------- | ------------------ | ------------------------------------------------------------------------ |
+| Language | English / Français | The browser's language: French for any French variant, English otherwise |
 
 The entire popup UI switches language instantly on selection — no save button required.
 
@@ -214,7 +214,7 @@ A row of three buttons under the language picker, same markup as the language ro
 | Label             | `retentionDays` | Reset alarm fires        |
 | ----------------- | --------------- | ------------------------ |
 | 1 day / 1 jour    | `1`             | every 24h                |
-| 7 days / 7 jours  | `7`             | every 7 days             |
+| 7 days / 7 jours  | `7` (default)   | every 7 days             |
 | Everything / Tout | `-1`            | every 24h, drops nothing |
 
 `30` stays representable with no new type, but is not offered until the monthly comparison

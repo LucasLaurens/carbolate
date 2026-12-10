@@ -73,7 +73,7 @@ const en: PrivacyPolicy = {
     {
       heading: "How long it is kept",
       paragraphs: [
-        "You choose. Retention defaults to 1 day: each night, past days are deleted. A longer window keeps them that much longer; “keep everything” deletes nothing.",
+        "You choose. Retention defaults to 7 days: older days are deleted automatically. A shorter or longer window keeps them that long; “keep everything” deletes nothing.",
       ],
     },
     {
@@ -141,7 +141,7 @@ const fr: PrivacyPolicy = {
     {
       heading: "Combien de temps c'est gardé",
       paragraphs: [
-        "Tu choisis. La rétention vaut 1 jour par défaut : chaque nuit, les jours passés sont supprimés. Une fenêtre plus longue les conserve d'autant ; « tout garder » ne supprime rien.",
+        "Tu choisis. La rétention vaut 7 jours par défaut : les jours plus anciens sont supprimés automatiquement. Une fenêtre plus courte ou plus longue les conserve d'autant ; « tout garder » ne supprime rien.",
       ],
     },
     {
