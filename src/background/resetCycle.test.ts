@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { runResetCycle } from "./resetCycle";
-import { DEFAULT_PREFERENCES } from "../config/preferences";
+import { createDefaultPreferences } from "../config/preferences";
 import type { Preferences } from "../config/types";
 import { createEmptyDailyRecord } from "../session/aggregator";
 import { createMetricsStore } from "../session/store";
@@ -35,7 +35,7 @@ class RefusingExporter {
 }
 
 const preferences = (autoExportBeforeReset: boolean): Preferences => ({
-  ...DEFAULT_PREFERENCES,
+  ...createDefaultPreferences("en-US"),
   retentionDays: KEEP_TODAY_ONLY,
   autoExportBeforeReset,
 });

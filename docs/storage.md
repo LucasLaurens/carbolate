@@ -37,11 +37,12 @@ type Preferences = {
   language: Language; // "en" | "fr"
 };
 
-const DEFAULT_PREFERENCES: Preferences = {
-  retentionDays: 1,
+// What applies while nothing is saved; uiLanguage = chrome.i18n.getUILanguage()
+const createDefaultPreferences = (uiLanguage: string): Preferences => ({
+  retentionDays: 7,
   autoExportBeforeReset: false,
-  language: "en",
-};
+  language: resolveDefaultLanguage(uiLanguage), // "fr" for any French variant, else "en"
+});
 ```
 
 > All modules (`ChromeStorage`, `Popup`, `SettingsView`, `background`) import from `src/config/preferences.ts`. Never redefine this type locally.
@@ -52,7 +53,7 @@ const DEFAULT_PREFERENCES: Preferences = {
 > source of truth, and the reset alarm's period **derives** from it via
 > `computeResetPeriodMinutes()` in `src/config/retention.ts`. Any window — `1`, `7`, `30`,
 > `-1` — needs no new type. A residual `resetPeriod` left in storage is ignored:
-> `getPreferences()` merges over `DEFAULT_PREFERENCES`, so no migration is needed.
+> `getPreferences()` merges over `createDefaultPreferences(...)`, so no migration is needed.
 > See [the units and retention ADR](decisions/2026-08-05-unites-et-retention.md).
 
 ---

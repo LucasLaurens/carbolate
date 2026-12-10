@@ -1,5 +1,4 @@
 import { Component } from "react";
-import { DEFAULT_PREFERENCES } from "../../config/preferences";
 import { isKept } from "../../config/retention";
 import { getTranslations } from "../../i18n";
 import type { Translations } from "../../i18n/types";
@@ -47,6 +46,8 @@ type Props = {
   storage: PreferencesStorage;
   clock: Clock;
   surface: Surface;
+  /** Shown until the stored preferences land, so the first frame is already in the right language. */
+  defaultPreferences: Preferences;
 };
 
 type State = {
@@ -67,7 +68,7 @@ export default class Popup extends Component<Props, State> {
     view: "day",
     record: createEmptyDailyRecord(this.props.clock.readDailyDate()),
     days: [],
-    preferences: { ...DEFAULT_PREFERENCES },
+    preferences: this.props.defaultPreferences,
     hasLoaded: false,
     isExporting: false,
     exportFailed: false,

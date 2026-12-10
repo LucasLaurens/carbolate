@@ -5,7 +5,13 @@
 import { describe, it, expect } from "vitest";
 import { ChromeStorage } from "./ChromeStorage";
 import { StorageKey } from "./StorageKey";
-import { DEFAULT_PREFERENCES } from "../config/preferences";
+import { createDefaultPreferences } from "../config/preferences";
+
+const DEFAULT_PREFERENCES = createDefaultPreferences("en-US");
+
+const setBrowserLanguage = (uiLanguage: string): void => {
+  (chrome.i18n as { getUILanguage: () => string }).getUILanguage = () => uiLanguage;
+};
 import { createEmptyDailyRecord } from "../session/aggregator";
 
 const day = (date: string, tabId: number) => ({
@@ -153,5 +159,26 @@ describe("preferences", () => {
     // Assert
     expect(preferences.retentionDays).toBe(7);
     expect(preferences.language).toBe(DEFAULT_PREFERENCES.language);
+  });
+
+  it("starts in the browser's language while nothing was saved", async () => {
+    // Arrange
+    setBrowserLanguage("fr-FR");
+
+    // Act
+    const preferences = await ChromeStorage.getPreferences();
+
+    // Assert
+    expect(preferences.language).toBe("fr");
+    expect(preferences.retentionDays).toBe(7);
+  });
+
+  it("never lets the browser override a language the user saved", async () => {
+    // Arrange
+    await ChromeStorage.setPreferences({ ...DEFAULT_PREFERENCES, language: "en" });
+    setBrowserLanguage("fr-FR");
+
+    // Act & Assert
+    expect((await ChromeStorage.getPreferences()).language).toBe("en");
   });
 });

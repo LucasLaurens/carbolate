@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Popup from "./Popup";
 import type { Surface } from "./Popup";
-import { DEFAULT_PREFERENCES } from "../../config/preferences";
+import { createDefaultPreferences } from "../../config/preferences";
 import { createMetricsStore } from "../../session/store";
 import { InMemoryDailyRecordsStorage } from "../../../test/fakes/InMemoryDailyRecordsStorage";
 import { InMemoryPreferencesStorage } from "../../../test/fakes/InMemoryPreferencesStorage";
@@ -14,9 +14,10 @@ const renderOn = (surface: Surface): string => {
   return renderToStaticMarkup(
     createElement(Popup, {
       store: createMetricsStore(new InMemoryDailyRecordsStorage(), clock),
-      storage: new InMemoryPreferencesStorage(DEFAULT_PREFERENCES),
+      storage: new InMemoryPreferencesStorage(createDefaultPreferences("en-US")),
       clock,
       surface,
+      defaultPreferences: createDefaultPreferences("en-US"),
     }),
   );
 };

@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES } from "../config/preferences";
+import { createDefaultPreferences } from "../config/preferences";
 import type { Preferences } from "../config/types";
 import type { DailyRecord, DailyRecordsStore } from "../session/types";
 import { StorageKey, isDayKey, toDateOfDayKey, toDayKey } from "./StorageKey";
@@ -78,7 +78,7 @@ export const ChromeStorage: BrowsingDataStore = {
   },
 
   getPreferences: async (): Promise<Preferences> => ({
-    ...DEFAULT_PREFERENCES,
+    ...createDefaultPreferences(chrome.i18n.getUILanguage()),
     ...(((await readItems([StorageKey.PREFERENCES]))[StorageKey.PREFERENCES] as
       | Partial<Preferences>
       | undefined) ?? {}),

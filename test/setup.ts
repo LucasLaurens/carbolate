@@ -9,10 +9,15 @@ let store: Record<string, unknown> = {};
 
 beforeEach(() => {
   store = {};
+  // A test may switch the browser language; every other one starts in American English.
+  (globalThis as unknown as { chrome: { i18n: unknown } }).chrome.i18n = {
+    getUILanguage: () => "en-US",
+  };
 });
 
 (globalThis as unknown as { chrome: unknown }).chrome = {
   runtime: { lastError: undefined },
+  i18n: { getUILanguage: () => "en-US" },
   storage: {
     local: {
       // `null` reads every key, as the real API does.
