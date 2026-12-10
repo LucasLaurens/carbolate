@@ -1,0 +1,467 @@
+<!doctype html>
+<!-- Carbolate v2.1 · 540x540 CSS at 2x = 1080x1080; ?wide gives 960x540 = 1920x1080.
+     window.render(t) poses every frame; the panel is the real built extension in an iframe. -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --cream: #fefaf0;
+        --ink: #1c1917;
+        --muted: #78716c;
+        --green: #15803d;
+        --line: #e7e5e4;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: var(--cream);
+        font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      .abs {
+        position: absolute;
+      }
+      .x {
+        will-change: opacity, transform;
+        opacity: 0;
+      }
+      h1 {
+        font-size: 38px;
+        line-height: 1.1;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      h2 {
+        font-size: 27px;
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        font-size: 15.5px;
+        line-height: 1.4;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .pill {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--green);
+        background: #dcfce7;
+        border-radius: 999px;
+        padding: 6px 13px;
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        padding: 0 48px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      #intro .line {
+        font-size: 46px;
+        font-weight: 850;
+        letter-spacing: -0.035em;
+        line-height: 1.12;
+      }
+      #intro .line.g {
+        color: var(--green);
+      }
+      .cap {
+        left: 30px;
+        right: 30px;
+        top: 40px;
+      }
+      .cap h2 {
+        margin-bottom: 7px;
+      }
+      #stage {
+        left: 30px;
+        top: 158px;
+        width: 480px;
+        height: 354px;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #fafaf9;
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.05),
+          0 12px 40px rgba(28, 25, 23, 0.1);
+      }
+      #panel {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 320px;
+        height: 1250px;
+        border: 0;
+        transform-origin: 0 0;
+      }
+      #cursor {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2.5px solid rgba(28, 25, 23, 0.85);
+        background: rgba(255, 255, 255, 0.35);
+        transform: translate(-50%, -50%);
+        opacity: 0;
+      }
+      #ripple {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid var(--green);
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0;
+      }
+      .row {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        margin-top: 20px;
+      }
+      .row .n {
+        font-size: 30px;
+        font-weight: 850;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      .row .n b {
+        color: var(--green);
+      }
+      .row .d {
+        font-size: 15px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .tickrow {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 19px;
+        font-weight: 650;
+        margin-top: 16px;
+      }
+      .tick {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #dcfce7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        color: var(--green);
+        font-weight: 800;
+      }
+      #end {
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      #end img {
+        width: 64px;
+        height: 64px;
+      }
+      #end .name {
+        margin-top: 12px;
+        font-size: 26px;
+        font-weight: 850;
+        letter-spacing: 0.07em;
+      }
+      #end .line {
+        margin-top: 10px;
+        font-size: 18px;
+        font-weight: 650;
+      }
+      #end .where {
+        margin-top: 22px;
+        font-size: 13.5px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      body.wide .scene {
+        padding: 0 150px;
+      }
+      body.wide .cap {
+        left: 56px;
+        width: 340px;
+        right: auto;
+        top: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      body.wide .cap h2 {
+        font-size: 30px;
+        text-wrap: balance;
+        margin-bottom: 10px;
+      }
+      body.wide .cap .sub {
+        font-size: 16.5px;
+      }
+      body.wide #stage {
+        left: 430px;
+        top: 36px;
+        width: 480px;
+        height: 468px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene" id="intro">
+      <div class="x" id="i0"><span class="pill">CARBOLATE 2.1</span></div>
+      <div class="line x" id="i1" style="margin-top: 18px">Plus juste.</div>
+      <div class="line x" id="i2">Plus clair.</div>
+      <div class="line g x" id="i3">Plus léger.</div>
+    </div>
+
+    <div class="abs cap x" id="k1">
+      <h2>Le graphe 7 jours, enfin juste</h2>
+      <div class="sub">Des barres proportionnelles, le jour en cours hachuré.</div>
+    </div>
+    <div class="abs cap x" id="k2">
+      <h2>Un clic, le récap du jour</h2>
+      <div class="sub">Son total, ses domaines, sa page la plus lourde.</div>
+    </div>
+    <div class="abs cap x" id="k3">
+      <h2>D'où vient ton total</h2>
+      <div class="sub">Réseau, appareil, écran, temps d'écran et page la plus lourde.</div>
+    </div>
+    <div class="abs cap x" id="k4">
+      <h2>En français comme en anglais</h2>
+      <div class="sub">Chaque nombre, unité et date dans la notation de ta langue.</div>
+    </div>
+
+    <div id="stage" class="abs x">
+      <iframe id="panel" src="/panel21.html"></iframe>
+      <div id="ripple" class="abs"></div>
+      <div id="cursor" class="abs"></div>
+    </div>
+
+    <div class="scene" id="perf">
+      <div class="x" id="pf0">
+        <span class="pill">PLUS LÉGER</span>
+        <h1 style="margin-top: 14px">Ton navigateur respire.</h1>
+      </div>
+      <div class="row x" id="pf1">
+        <span class="n">180 → <b>17</b></span
+        ><span class="d">messages par minute, 15 onglets ouverts</span>
+      </div>
+      <div class="row x" id="pf2">
+        <span class="n">48 ms → <b>0,13 ms</b></span
+        ><span class="d">par visite, un an d'historique</span>
+      </div>
+      <div class="row x" id="pf3">
+        <span class="n"><b>0</b> relecture</span
+        ><span class="d">du stockage quand le panneau se met à jour</span>
+      </div>
+    </div>
+
+    <div class="scene" id="open">
+      <div class="x" id="o0">
+        <span class="pill">OPEN SOURCE</span>
+        <h1 style="margin-top: 14px">
+          Code ouvert, sous <span style="white-space: nowrap">GPL-3.0</span>.
+        </h1>
+      </div>
+      <div class="tickrow x" id="o1"><span class="tick">✓</span>Toujours 100 % local</div>
+      <div class="tickrow x" id="o2"><span class="tick">✓</span>Aucun compte, aucun traceur</div>
+      <div class="tickrow x" id="o3">
+        <span class="tick">✓</span>github.com/LucasLaurens/carbolate
+      </div>
+    </div>
+
+    <div id="end" class="abs x">
+      <img src="/logo.png" alt="" />
+      <div class="name">CARBOLATE</div>
+      <div class="line">Mesure ce que coûte ta navigation.</div>
+      <div class="where">Version 2.1 · Firefox · Chrome · Edge · Brave · Opera · Vivaldi</div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const clamp = (x) => Math.min(1, Math.max(0, x));
+      const out3 = (x) => 1 - Math.pow(1 - x, 3);
+      const io3 = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const p = (t, a, d, e = out3) => e(clamp((t - a) / d));
+      const lerp = (a, b, x) => a + (b - a) * x;
+      function show(id, t, inAt, outAt, rise = 14) {
+        const i = p(t, inAt, 0.55),
+          o = p(t, outAt, 0.4, io3),
+          el = $(id);
+        el.style.opacity = i * (1 - o);
+        el.style.transform = `translateY(${(1 - i) * rise - o * 8}px)`;
+      }
+      if (location.search.includes("wide")) document.body.classList.add("wide");
+      const SCALE = $("stage").clientWidth / 320,
+        VIEW = $("stage").clientHeight / SCALE;
+
+      const doc = () => $("panel").contentDocument;
+      const topOf = (el) => (el ? el.getBoundingClientRect().top : 0);
+      const center = (el) => {
+        const r = el.getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + r.height / 2];
+      };
+      const q = {
+        week: () =>
+          [...doc().querySelectorAll("h2")].find((h) => /7 derniers|last 7/i.test(h.textContent))
+            ?.parentElement,
+        tuesday: () => doc().querySelector('button[aria-label^="mar."]'),
+        back: () =>
+          [...doc().querySelectorAll("button")].find((b) => /Revenir/.test(b.textContent)),
+        breakdown: () =>
+          doc().querySelector(
+            '[role=img][aria-label^="Réseau"], [role=img][aria-label^="Network"]',
+          ),
+        details: () =>
+          [...doc().querySelectorAll("p")].find((x) =>
+            /écran actif|screen time/.test(x.textContent),
+          )?.parentElement,
+      };
+      const PAN = {
+        week: () => topOf(q.week()) - 14,
+        zero: () => 0,
+        breakdown: () => topOf(q.breakdown()) - 70,
+        details: () => topOf(q.details()) + q.details().getBoundingClientRect().height - VIEW + 14,
+        hero: () => 40,
+      };
+      const KEYS = [
+        [4.0, "week"],
+        [9.7, "zero"],
+        [12.9, "breakdown"],
+        [14.9, "details"],
+        [17.7, "hero"],
+      ];
+      function pan(t) {
+        let v = PAN[KEYS[0][1]]();
+        for (let i = 1; i < KEYS.length; i++)
+          v = lerp(v, PAN[KEYS[i][1]](), p(t, KEYS[i][0], 0.8, io3));
+        // Never past the panel's bottom: a tall stage would show empty space under the export button.
+        const bottom = doc().getElementById("root").getBoundingClientRect().bottom;
+        return Math.max(0, Math.min(v, bottom - VIEW + 6));
+      }
+      const stageXY = ([x, y], scroll) => [x * SCALE, (y - scroll) * SCALE];
+
+      const did = {};
+      const settle = () =>
+        new Promise((r) => {
+          const w = $("panel").contentWindow;
+          w.requestAnimationFrame(() => w.requestAnimationFrame(() => setTimeout(r, 60)));
+        });
+      async function once(key, t, at, action) {
+        if (t >= at && !did[key]) {
+          did[key] = true;
+          action();
+          await settle();
+        }
+      }
+
+      window.render = async (t) => {
+        show("i0", t, 0.2, 3.5);
+        show("i1", t, 0.7, 3.5);
+        show("i2", t, 1.3, 3.5);
+        show("i3", t, 1.9, 3.5);
+
+        await once("day", t, 9.3, () => q.tuesday().click());
+        await once("back", t, 12.35, () => q.back().click());
+        await once("en", t, 19.75, () => {
+          const nav = doc().querySelectorAll("nav button");
+          nav[1].click();
+          setTimeout(
+            () =>
+              [...doc().querySelectorAll("button")]
+                .find((b) => b.textContent === "English")
+                .click(),
+            0,
+          );
+          setTimeout(() => doc().querySelectorAll("nav button")[0].click(), 30);
+        });
+        if (did.en && !did.enSettled) {
+          did.enSettled = true;
+          await new Promise((r) => setTimeout(r, 200));
+          await settle();
+        }
+
+        show("k1", t, 4.2, 8.0);
+        show("k2", t, 8.2, 12.0);
+        show("k3", t, 12.2, 17.4);
+        show("k4", t, 17.6, 22.0);
+        const si = p(t, 3.8, 0.8),
+          so = p(t, 22.0, 0.5, io3);
+        const dip = 1 - 0.85 * (p(t, 19.45, 0.25) * (1 - p(t, 19.95, 0.3)));
+        $("stage").style.opacity = si * (1 - so) * dip;
+        $("stage").style.transform = `translateY(${(1 - si) * 40 + so * 10}px)`;
+
+        const scroll = pan(t);
+        $("panel").style.transform = `scale(${SCALE}) translateY(${-scroll}px)`;
+
+        // cursor: in at 8.4, to Tuesday by 9.2, click 9.3; to "Revenir" by 12.2, click 12.35; out at 12.9
+        const cur = $("cursor"),
+          rip = $("ripple");
+        let pos = null;
+        if (t >= 8.3 && t < 13.0) {
+          const start = [240, VIEW * SCALE - 30];
+          const bar = q.tuesday() && stageXY(center(q.tuesday()), scroll);
+          if (t < 11.4)
+            pos = bar
+              ? [
+                  lerp(start[0], bar[0], p(t, 8.5, 0.7, io3)),
+                  lerp(start[1], bar[1], p(t, 8.5, 0.7, io3)),
+                ]
+              : start;
+          const back = q.back() && stageXY(center(q.back()), scroll);
+          if (t >= 11.4 && back) {
+            const from = [240, 120];
+            pos = [
+              lerp(from[0], back[0], p(t, 11.4, 0.7, io3)),
+              lerp(from[1], back[1], p(t, 11.4, 0.7, io3)),
+            ];
+          }
+          if (t >= 12.4 && !back && pos === null) pos = [240, 120];
+        }
+        cur.style.opacity = pos ? Math.min(p(t, 8.3, 0.3), 1 - p(t, 12.7, 0.3)) : 0;
+        if (pos) {
+          cur.style.left = pos[0] + "px";
+          cur.style.top = pos[1] + "px";
+        }
+        const clickAt = t < 11 ? 9.3 : 12.35,
+          k = clamp((t - clickAt) / 0.5);
+        rip.style.opacity = t >= clickAt && k < 1 ? 1 - k : 0;
+        if (pos) {
+          rip.style.left = pos[0] + "px";
+          rip.style.top = pos[1] + "px";
+          rip.style.transform = `translate(-50%, -50%) scale(${1 + k * 1.6})`;
+        }
+
+        show("pf0", t, 22.6, 27.4);
+        show("pf1", t, 23.4, 27.4);
+        show("pf2", t, 24.1, 27.4);
+        show("pf3", t, 24.8, 27.4);
+        show("o0", t, 27.8, 31.6);
+        show("o1", t, 28.5, 31.6);
+        show("o2", t, 28.9, 31.6);
+        show("o3", t, 29.3, 31.6);
+        show("end", t, 32.0, 99);
+      };
+      window.DURATION = 36;
+      window.ready = new Promise((r) =>
+        $("panel").addEventListener("load", () => setTimeout(r, 2500)),
+      );
+    </script>
+  </body>
+</html>

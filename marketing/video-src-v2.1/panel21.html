@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- Real built panel (v2.1), seeded demo data under per-day keys. -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/CSSFILE" />
+    <style>
+      body {
+        margin: 0;
+        background: #fafaf9;
+      }
+      html,
+      body {
+        overflow: hidden;
+      }
+    </style>
+    <script>
+      const iso = (offset) => {
+        const d = new Date();
+        d.setDate(d.getDate() - offset);
+        return d.toLocaleDateString("sv");
+      };
+      const visit = (tab, url, co2, requests, third, mb, visible) => ({
+        tabId: tab,
+        url,
+        domain: new URL(url).hostname,
+        metrics: {
+          requestCount: requests,
+          thirdPartyRequests: third,
+          totalResourceSize: mb,
+          pageLoadDurationSec: 1.2,
+          visibleDurationSec: visible,
+          cachedPageWeight: mb * 0.6,
+        },
+        meta: { date: 0, observedFrom: tab },
+        carbon: {
+          networkCo2: co2 * 0.62,
+          deviceCo2: co2 * 0.3,
+          screenCo2: co2 * 0.08,
+          totalCo2: co2,
+          avoidedCo2: co2 * 1.63,
+        },
+      });
+      const day = (offset, visits) => ({
+        date: iso(offset),
+        visits,
+        totalMetrics: {},
+        totalCarbon: {},
+      });
+      const todayVisits = [
+        visit(1, "https://github.com/anthropics/claude-code/pull/1234", 9.4, 900, 240, 6, 2100),
+        visit(2, "https://www.youtube.com/watch", 7.1, 800, 220, 5, 1900),
+        visit(3, "https://mail.google.com/mail/u/0/", 5.2, 700, 180, 4, 1500),
+        visit(4, "https://www.lemonde.fr/", 4.4, 760, 210, 4.5, 1100),
+        visit(5, "https://www.notion.so/workspace", 3.9, 690, 190, 4.1, 900),
+        visit(6, "https://app.slack.com/client", 3.1, 820, 220, 4.3, 800),
+        visit(7, "https://en.wikipedia.org/wiki/Carbon", 2.8, 740, 200, 4.2, 600),
+        visit(8, "https://news.ycombinator.com/", 2.8, 759, 190, 3.5, 300),
+      ];
+      const days = [
+        day(0, todayVisits),
+        day(1, [visit(11, "https://www.youtube.com/", 95.1, 5000, 1200, 40, 3600)]),
+        day(2, [visit(12, "https://www.netflix.com/browse", 74.2, 4200, 1000, 30, 3600)]),
+        day(3, [visit(13, "https://github.com/", 69.3, 4000, 900, 25, 3600)]),
+        day(6, [visit(14, "https://www.youtube.com/", 50.5, 3000, 800, 20, 3600)]),
+      ];
+      const data = {
+        preferences: { language: "fr", retentionDays: 7, autoExportBeforeReset: false },
+      };
+      for (const d of days) data["day:" + d.date] = d;
+      const listeners = new Set();
+      window.chrome = {
+        runtime: { lastError: undefined, sendMessage() {}, onMessage: { addListener() {} } },
+        i18n: { getUILanguage: () => "fr-FR" },
+        extension: { getViews: () => [window] },
+        storage: {
+          local: {
+            get(keys, cb) {
+              const r = {};
+              (keys === null ? Object.keys(data) : Array.isArray(keys) ? keys : [keys]).forEach(
+                (k) => {
+                  if (data[k] !== undefined) r[k] = data[k];
+                },
+              );
+              cb && cb(JSON.parse(JSON.stringify(r)));
+            },
+            set(i, cb) {
+              Object.assign(data, i);
+              cb && cb();
+            },
+            remove(keys, cb) {
+              keys.forEach((k) => delete data[k]);
+              cb && cb();
+            },
+          },
+          onChanged: {
+            addListener: (l) => listeners.add(l),
+            removeListener: (l) => listeners.delete(l),
+          },
+        },
+        downloads: { download() {} },
+        tabs: {},
+        action: {},
+        alarms: {},
+      };
+    </script>
+    <script type="module" src="/side_panel.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,10 +1,12 @@
-// [WIDTH=960] node render.mjs <out.mp4> [fps]  -> full video (WIDTH=960 gives 16:9), frames piped to ffmpeg
+// [WIDTH=960] [PAGE=video21.html] node render.mjs <out.mp4> [fps]  -> full video (WIDTH=960 gives 16:9), frames piped to ffmpeg
 // node render.mjs --stills <dir> t1 t2 ...  -> one PNG per timestamp
+// PAGE picks the timeline: video.html (v2, default) or video21.html (v2.1, marketing/video-src-v2.1).
 import { chromium } from "/opt/homebrew/lib/node_modules/@playwright/cli/node_modules/playwright/index.mjs";
 import { spawn } from "node:child_process";
 
 const WIDTH = Number(process.env.WIDTH ?? 540);
-const URL = `http://localhost:5288/video.html${WIDTH === 540 ? "" : "?wide"}`;
+const PAGE = process.env.PAGE ?? "video.html";
+const URL = `http://localhost:5288/${PAGE}${WIDTH === 540 ? "" : "?wide"}`;
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ viewport: { width: WIDTH, height: 540 }, deviceScaleFactor: 2 });
 await page.goto(URL);
