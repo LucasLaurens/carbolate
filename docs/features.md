@@ -50,7 +50,7 @@ grade; there is no vertical axis, and no grade on the week itself.
 - **Today's bar is striped** and its tooltip says _in progress_: it is a running total, and
   comparing it to finished days would read as a drop.
 - Bar heights are proportional to the day's total, the tallest day filling the 56px track.
-- A day with **no measurement draws no bar**; its label is greyed. A zero-height bar would
+- A day with **no measurement draws no bar**; its label is a lighter grey, still at WCAG AA contrast (4.8:1, against 7.6:1 for a measured day). A zero-height bar would
   claim a sober day that was never recorded.
 - The window is always seven days, whatever `retentionDays` is worth — thirty bars would be 8px
   wide in a 320px panel.
