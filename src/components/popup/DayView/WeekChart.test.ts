@@ -96,4 +96,42 @@ describe("WeekChart", () => {
     expect(markup).toContain(">38,7<");
     expect(markup).toContain('aria-label="mar. 8 déc. : 74,2 g CO₂"');
   });
+
+  it("writes every weekday label at AA contrast, the empty days still apart", () => {
+    // Arrange — Tailwind's stone ramp as sRGB: the classes the labels may use
+    const STONE: Record<string, string> = {
+      "text-stone-400": "#a8a29e",
+      "text-stone-500": "#78716c",
+      "text-stone-600": "#57534e",
+      "text-stone-700": "#44403c",
+      "text-stone-800": "#292524",
+    };
+    const luminance = (hex: string): number => {
+      const channels = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
+      const [r, g, b] = channels.map((c) =>
+        c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+      );
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrastOnWhite = (hex: string): number => 1.05 / (luminance(hex) + 0.05);
+    const labelColour = (markup: string, weekday: string): string => {
+      const match = new RegExp(`class="[^"]*\\b(text-stone-\\d00)\\b[^"]*">${weekday}<`).exec(
+        markup,
+      );
+      if (match === null) throw new Error(`no label for ${weekday}`);
+      return match[1];
+    };
+
+    // Act
+    const markup = renderWeek("en");
+    const empty = labelColour(markup, "Sat");
+    const measured = labelColour(markup, "Fri");
+    const today = labelColour(markup, "Thu");
+
+    // Assert — the empty days were stone-400 on white, about 2.5:1
+    [empty, measured, today].forEach((colour) =>
+      expect(contrastOnWhite(STONE[colour])).toBeGreaterThanOrEqual(4.5),
+    );
+    expect(empty).not.toBe(measured);
+  });
 });

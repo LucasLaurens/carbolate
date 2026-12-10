@@ -64,10 +64,14 @@ const COLUMN_CLASS = "flex-1 min-w-0 flex flex-col items-center gap-1";
  * One colour per state, never two classes of the same property: Tailwind emits
  * utilities in palette order, so `text-stone-400 text-stone-300` on one element
  * paints the 400 and the greyed-out day never looks greyed out.
+ *
+ * Every state clears WCAG AA on white: an empty day is the lightest at 500
+ * (≈ 4.8:1; the 400 it used to be measured 2.5:1), a measured day sits a step
+ * darker at 600 (≈ 7.7:1), and today is bold 800.
  */
 function labelClass(bar: { isToday: boolean; measured: boolean }): string {
   if (bar.isToday) return "font-bold text-stone-800";
-  return bar.measured ? "text-stone-500" : "text-stone-400";
+  return bar.measured ? "text-stone-600" : "text-stone-500";
 }
 
 /**
