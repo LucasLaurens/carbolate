@@ -27,11 +27,26 @@ const NAV_LABEL_KEY: Record<View, keyof Translations["nav"]> = {
   privacy: "privacy",
 };
 
+/** Where the panel is shown: the toolbar popup, or a Chromium side panel / Gecko sidebar. */
+export type Surface = "popup" | "panel";
+
+/**
+ * A popup takes its size from its content, so it keeps a fixed 320px. A side
+ * panel or sidebar is as wide as the user makes it: the content follows, up to
+ * 420px, past which the rows and the week chart stretch thin. Whole class names,
+ * so Tailwind can read them in the source.
+ */
+const SURFACE_WIDTH: Record<Surface, string> = {
+  popup: "w-80",
+  panel: "w-full max-w-[420px]",
+};
+
 type Props = {
   /** Read-only on measurements: the panel never writes a metric. */
   store: DailyRecordReader;
   storage: PreferencesStorage;
   clock: Clock;
+  surface: Surface;
 };
 
 type State = {
@@ -181,7 +196,9 @@ export default class Popup extends Component<Props, State> {
     const t = getTranslations(preferences.language);
 
     return (
-      <div className="w-80 flex flex-col bg-stone-50 text-stone-800">
+      <div
+        className={`${SURFACE_WIDTH[this.props.surface]} flex flex-col bg-stone-50 text-stone-800`}
+      >
         <header className="bg-white border-b border-stone-200">
           <div className="px-4 pt-4 pb-0">
             <h1 className="flex items-center gap-1.5 mb-3 text-xs font-bold text-stone-600 uppercase tracking-widest">
