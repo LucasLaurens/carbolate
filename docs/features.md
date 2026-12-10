@@ -14,7 +14,7 @@ The perimeter is **usage only**: manufacturing of servers, network gear and your
 
 - A page is measured **for as long as it lives**, not once at its load event: a `PerformanceObserver` folds each resource as it arrives, so requests fired after the load — lazy images, XHR, a video playing — are counted too
 - Time is counted only while the page is **visible**. A tab loaded in the background and never looked at is charged its network and its CPU, and no screen at all
-- Totals are reported every **5 seconds**, and at each edge: load, tab hidden, tab closed. Each report carries the visit's cumulative totals, so a lost message is caught by the next and a repeated one changes nothing
+- Totals are reported at each edge (load, tab hidden, tab closed) and on a **5-second** heartbeat, but only when something changed since the last report; a hidden tab reports at most once a minute. Each report carries the visit's cumulative totals, so a lost message is caught by the next and a repeated one changes nothing
 - A report is filed under the day its visit **began**. A page open across midnight keeps adding to yesterday; if retention has already dropped that day, the report is discarded rather than resurrecting it
 - Non-collectable URLs (`chrome://`, `about:blank`, `file://`) are silently ignored, and so is a page that reported no resource at all
 - The panel **follows storage as it changes** — no refresh button, and no stale figure while it stays open
@@ -327,9 +327,11 @@ User navigates to a new URL
       → flush, so the first figure is immediate rather than up to five seconds late
   → visibilitychange / pageshow / pagehide → markVisible | markHidden, and flush on hide
       (hidden is the last moment a closing tab is guaranteed to get)
-  → setInterval(flush, 5_000)
+  → setInterval(() => send(accumulator.takeHeartbeatReport(Date.now())), 5_000)
+      (nothing new → nothing sent; hidden → at most one report a minute)
 
-  flush = RuntimeObservationSink.send(accumulator.readMeasurement(Date.now()), timeOrigin)
+  flush = send(accumulator.takeReport(Date.now()))   // only if something changed
+  send  = RuntimeObservationSink.send(report.measurement, timeOrigin)
     → chrome.runtime.sendMessage({ type: "page_metrics", timeOrigin, observedFrom, measurement })
     → Background guards the message shape with isPageMetricsMessage()
     → tabId from sender.tab.id; url from sender.url, the sending frame — not

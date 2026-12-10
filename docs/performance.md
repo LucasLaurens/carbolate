@@ -70,6 +70,28 @@ S'y ajoutent, non mesurés ici :
   Chromium (ou l'event page Firefox) éveillé en permanence.
 - **Écriture disque** du stockage du navigateur, à chaque flush.
 
+### Après #63 : envoi conditionnel
+
+Même banc (`npm run bench`, second tableau) : quinze onglets pendant dix minutes, un visible,
+dix cachés inactifs, quatre cachés qui interrogent leur serveur à chaque tick.
+
+| Onglets            | Messages / min avant |        Messages / min après |
+| ------------------ | -------------------: | --------------------------: |
+| 1 visible          |                   12 |                        12,1 |
+| 10 cachés inactifs |                  120 | 1 (le seul envoi au `load`) |
+| 4 cachés actifs    |                   48 |                         4,4 |
+| **Total**          |              **180** |            **17,5** (−90 %) |
+
+Le coût d'un message ne change pas (#64 et #65 s'en chargent) ; leur nombre est divisé par dix.
+
+| Scénario   | CPU background / min avant |  après | Sérialisé / min avant |  après |
+| ---------- | -------------------------: | -----: | --------------------: | -----: |
+| 7 j × 30   |                     0,10 s | 0,01 s |                 48 Mo | 4,7 Mo |
+| 30 j × 200 |                      2,7 s | 0,27 s |                1,3 Go | 130 Mo |
+| 365 j × 50 |                      8,8 s | 0,85 s |                4,1 Go | 400 Mo |
+
+Le panneau ouvert suit la même division : il relit après chaque écriture.
+
 ## 2. Protocole navigateur
 
 À relever à la main : ni le banc ni la CI ne peuvent lire le CPU d'une extension installée.

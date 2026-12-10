@@ -1,13 +1,15 @@
 import { VisitAccumulator } from "./VisitAccumulator";
+import type { VisitReport } from "./VisitAccumulator";
 import { RuntimeObservationSink } from "./RuntimeObservationSink";
 import { PerformanceEntryType } from "../performance/enums/PerformanceEntryType";
 import type { NavigationTiming } from "../performance/PageMetrics";
 import { isThirdPartyResource } from "../utils/url";
 
 /**
- * How often a living visit reports its totals. Below this the panel reads as
- * frozen; above it, the burst of resources that follows a load would be one
- * write per resource.
+ * How often a living visit **may** report its totals. Below this the panel reads
+ * as frozen; above it, the burst of resources that follows a load would be one
+ * write per resource. A tick with nothing new sends nothing, and a hidden tab
+ * reports at most once a minute — see `VisitAccumulator.takeHeartbeatReport`.
  */
 const FLUSH_INTERVAL_MS = 5_000;
 
@@ -28,12 +30,16 @@ const OBSERVED_FROM = Date.now();
 const accumulator = new VisitAccumulator(document.visibilityState === "visible", OBSERVED_FROM);
 const sink = new RuntimeObservationSink();
 
-const flush = (): void =>
+const send = (report: VisitReport): void => {
+  if (!report.due) return;
   sink.send({
     timeOrigin: performance.timeOrigin,
     observedFrom: OBSERVED_FROM,
-    measurement: accumulator.readMeasurement(Date.now()),
+    measurement: report.measurement,
   });
+};
+
+const flush = (): void => send(accumulator.takeReport(Date.now()));
 
 // `buffered: true` replays what the timeline already holds, so entries that
 // arrived before this script ran are not lost — and observing from here on is
@@ -94,6 +100,6 @@ if (document.readyState === "complete") {
 // more. Left running it would flush into the void every five seconds for as long
 // as the tab stays open.
 const heartbeat = setInterval(() => {
-  flush();
+  send(accumulator.takeHeartbeatReport(Date.now()));
   if (!sink.alive) clearInterval(heartbeat);
 }, FLUSH_INTERVAL_MS);
