@@ -16,27 +16,37 @@ Le tout est converti en grammes de CO₂ équivalent (gCO₂e) à partir de fact
 
 VOTRE JOURNÉE EN UN COUP D'ŒIL
 
-• Un compteur du jour qui monte pendant que vous naviguez et repart à zéro à minuit
-• Une note claire : Sobre, Modéré, Intensif ou Excessif
+• Le total du jour, en direct, qui passe dans votre historique à minuit
+• Une note claire sur une échelle de 4 niveaux : Sobre, Modéré, Intensif ou Excessif, avec leurs seuils
+• La part du réseau, de la machine et de l'écran dans ce total
 • Un équivalent concret : e-mails, heures de streaming, kilomètres en voiture ou en avion
-• Votre position par rapport à une journée de navigation moyenne (120 gCO₂e, ADEME 2023 / The Shift Project 2022)
+• Votre position par rapport à la journée d'un internaute moyen (120 gCO₂e, ADEME 2023 / The Shift Project 2022)
 • Votre note du jour directement sur l'icône, dans la barre d'outils
 
 
 CE QUE LES PAGES CHARGENT VRAIMENT
 
 • Pages chargées, requêtes et données transférées
-• La part des requêtes venues de sites tiers
-• Le CO₂ évité grâce au cache du navigateur
-• Vos 5 sites les plus lourds de la journée
+• La part des requêtes venues de sites tiers, en pourcentage
+• Le CO₂ épargné grâce au cache du navigateur
+• Votre temps d'écran actif et la page la plus lourde de la journée
+• Vos sites les plus lourds, le reste regroupé dans « Autres »
 
 
-NOUVEAU : VOTRE TENDANCE
+VOTRE TENDANCE
 
 • Vos 7 derniers jours, une barre par jour à la couleur de sa note
+• NOUVEAU : un clic sur un jour affiche tout son récap
 • L'écart avec la semaine précédente
-• L'historique conservé au choix : 1 jour, 7 jours ou tout
+• L'historique conservé au choix : 1 jour, 7 jours (par défaut) ou tout
 • L'export CSV de tout votre historique, et si vous le souhaitez, un export automatique avant chaque suppression
+
+
+PENSÉ POUR VOTRE NAVIGATEUR
+
+• Léger : une page qui ne change pas n'envoie rien, et une visite ne relit plus tout votre historique
+• Panneau latéral (Chrome) ou barre latérale (Firefox) : le contenu s'adapte à sa largeur
+• En français ou en anglais selon la langue de votre navigateur, nombres, unités et dates compris
 
 
 VIE PRIVÉE
@@ -44,7 +54,7 @@ VIE PRIVÉE
 • 100 % local : tout reste dans votre navigateur
 • Aucun compte, aucun serveur, aucun traceur, aucune requête réseau
 • Même le tri entre requêtes tierces et non tierces se fait dans la page : seuls des nombres sont enregistrés, jamais les sites rencontrés
-• Interface en français et en anglais
+• Code source ouvert sous licence GPL-3.0 : github.com/LucasLaurens/carbolate
 
 
 UN CHIFFRE HONNÊTE
@@ -54,7 +64,7 @@ Carbolate mesure ce qu'un navigateur peut réellement observer. La consommation 
 
 LIMITES
 
-• Les pages internes du navigateur (chrome://, about:, file://) ne sont pas mesurées
+• Les pages internes du navigateur (chrome://, about:, file://, pages des stores d'extensions) ne sont pas mesurées
 • Les onglets ouverts avant l'installation doivent être rechargés pour être mesurés
 
 
