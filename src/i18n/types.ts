@@ -60,7 +60,20 @@ export type Translations = {
   };
   /** The unit after a data size: "MB" and "Mo" are the same thing, spelled per language. */
   units: { megabytes: string };
-  chart: { title: string; sliceTooltip: (domain: string, grams: string) => string };
+  chart: {
+    title: string;
+    sliceTooltip: (domain: string, grams: string) => string;
+    /** Every domain past the five drawn, as one slice. */
+    others: string;
+  };
+  /** The day's total split by source, under the figure. */
+  breakdown: { network: string; device: string; screen: string };
+  /** The card under the cache row: screen time and the heaviest page. */
+  details: {
+    duration: (hours: number, minutes: number) => string;
+    screenTime: string;
+    heaviestPage: string;
+  };
   /**
    * The seven-day section. `barTooltip` and `noMeasure` name each bar for a
    * screen reader, and double as its hover title: the value drawn above it is

@@ -11,17 +11,44 @@ const NBSP = " ";
 
 // The day in the screenshot attached to #66.
 const record = createEmptyDailyRecord("2026-12-10");
+const visitShape = {
+  tabId: 1,
+  meta: { date: 0, observedFrom: 0 },
+  metrics: record.totalMetrics,
+};
 const renderDay = (language: Language): string =>
   renderToStaticMarkup(
     createElement(StatsGrid, {
-      totalCarbon: { ...record.totalCarbon, totalCo2: 38.7, avoidedCo2: 63.1 },
+      totalCarbon: {
+        ...record.totalCarbon,
+        networkCo2: 23.22,
+        deviceCo2: 11.61,
+        screenCo2: 3.87,
+        totalCo2: 38.7,
+        avoidedCo2: 63.1,
+      },
       note: "",
       totalMetrics: {
         ...record.totalMetrics,
         requestCount: 6169,
         thirdPartyRequests: 1650,
         totalResourceSize: 35.6,
+        visibleDurationSec: 8_040,
       },
+      visits: [
+        {
+          ...visitShape,
+          url: "https://lemonde.fr/",
+          domain: "lemonde.fr",
+          carbon: { ...record.totalCarbon, totalCo2: 1.2 },
+        },
+        {
+          ...visitShape,
+          url: "https://github.com/anthropics/claude-code",
+          domain: "github.com",
+          carbon: { ...record.totalCarbon, totalCo2: 4.2 },
+        },
+      ],
       loadCount: 28,
       language,
       t: getTranslations(language),
@@ -93,5 +120,37 @@ describe("StatsGrid", () => {
     expect(markup).toContain(
       `≈ 120${NBSP}g de CO₂ par jour de navigation (ADEME 2023, Shift Project 2022)`,
     );
+  });
+
+  it("says where the total comes from: network, device, screen", () => {
+    // Act
+    const markup = renderDay("fr");
+
+    // Assert
+    expect(markup).toContain(`Réseau 60${NBSP}% · Appareil 30${NBSP}% · Écran 10${NBSP}%`);
+  });
+
+  it("shows the active screen time the screen share was charged on", () => {
+    // Act
+    const french = renderDay("fr");
+    const english = renderDay("en");
+
+    // Assert
+    expect(french).toMatch(
+      new RegExp(`<strong[^>]*>2${NBSP}h${NBSP}14</strong> d&#x27;écran actif`),
+    );
+    expect(english).toMatch(
+      new RegExp(`<strong[^>]*>2${NBSP}h${NBSP}14${NBSP}min</strong> of active screen time`),
+    );
+  });
+
+  it("names the heaviest page of the day, without its query string", () => {
+    // Act
+    const markup = renderDay("fr");
+
+    // Assert
+    expect(markup).toContain("Page la plus lourde");
+    expect(markup).toContain("github.com/anthropics/claude-code");
+    expect(markup).toContain(`4,20${NBSP}g`);
   });
 });

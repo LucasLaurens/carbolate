@@ -40,6 +40,7 @@ src/
 │       │   ├── DomainChart.tsx     # Doughnut chart — top 5 domains by CO₂
 │       │   ├── WeekChart.tsx       # Seven day bars, measured days are buttons — absent below two stored days
 │       │   ├── daySelection.ts     # Which day the view shows: follow today, or a pinned past day
+│       │   ├── dayDetails.ts       # Breakdown by source, heaviest visit, screen time, domains + "Others"
 │       │   └── weekBars.ts         # buildWeekBars() — the pure series behind WeekChart
 │       │   └── utils.ts            # Presentation only: colours, badges, equivalences, aggregateDomains()
 │       ├── SettingsView.tsx        # Preferences form

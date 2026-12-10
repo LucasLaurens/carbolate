@@ -41,7 +41,20 @@ and only about a quarter of third-party requests carry that header, so a byte sh
 the most opaque trackers. Classification happens **in the page**: only the count crosses to the
 background, never the hosts that were met.
 
-A doughnut chart displays the **5 most CO₂-intensive domains** for the day.
+A doughnut chart displays the **5 most CO₂-intensive domains** for the day, then one grey
+**Others** slice for every domain past them, so its slices add up to the day's total.
+
+Under the figure in the CO₂ card, a thin neutral bar splits the total by source, with its legend
+— "Network 62% · Device 30% · Screen 8%" — the three sources the total is the exact sum of. A day
+with nothing measured draws no bar.
+
+Under the cache row, one card gives what was stored and never shown: the day's **active screen
+time** ("2 h 33 min of active screen time", the time the screen share is charged on) and the
+**heaviest page** of the day, as its stored URL (never a query string), truncated with the full
+address on hover, and its grams.
+
+Density: these add about 110 px to the day view at 320 px. The panel already scrolled at that
+width; the hero keeps the figure first, and the new rows sit below the figures they explain.
 
 ### Last seven days
 

@@ -11,9 +11,10 @@ import { formatOneDecimal } from "../../../i18n/format";
  * Domains are ranked by CO₂, so the palette is a ramp: the green accent on the
  * heaviest, fading to stone. Amber and red are sobriety grades in this panel; a
  * red slice would read as a verdict on a domain that is merely third.
- * Tailwind green-700, green-500, green-300, stone-400, stone-300.
+ * Tailwind green-700, green-500, green-300, stone-400, stone-300, and stone-200
+ * for the "Others" slice past the five domains.
  */
-export const CHART_COLORS = ["#15803d", "#22c55e", "#86efac", "#a8a29e", "#d6d3d1"];
+export const CHART_COLORS = ["#15803d", "#22c55e", "#86efac", "#a8a29e", "#d6d3d1", "#e7e5e4"];
 
 /**
  * Labels and badge text sit on their own tint, not on white: the 600 shade on a
