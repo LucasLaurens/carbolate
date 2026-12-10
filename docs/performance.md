@@ -1,0 +1,95 @@
+# Performances : mesure de référence
+
+Référence prise avant toute optimisation ([#62](https://github.com/LucasLaurens/carbolate/issues/62)).
+Chaque ticket de performance ([#63](https://github.com/LucasLaurens/carbolate/issues/63),
+[#64](https://github.com/LucasLaurens/carbolate/issues/64),
+[#65](https://github.com/LucasLaurens/carbolate/issues/65)) reprend ces tableaux avec ses chiffres
+« après », mesurés de la même façon.
+
+## 1. Banc reproductible du chemin chaud
+
+```bash
+npm run bench
+```
+
+`src/background/hotPath.bench.ts` rejoue ce que le background fait pour **chaque** message
+`page_metrics` (`intake.record` puis `refreshBadge`), et ce que le panneau fait après chaque
+écriture (`getDailyRecord` + `getAllDays`). Le stockage est `SerializingDailyRecordsStorage`
+(`test/fakes/`) : chaque lecture et chaque écriture passe par JSON, comme `chrome.storage.local`
+sérialise, et le trafic est compté.
+
+C'est un **plancher** : il mesure le travail JavaScript et le volume sérialisé, pas le coût du
+navigateur par-dessus (aller-retour entre processus, LevelDB sous Chromium, IndexedDB sous Firefox,
+diffusion de `storage.onChanged`).
+
+Scénarios : historique copié sur N jours à partir d'une journée enregistrée par le vrai `intake`.
+
+- **7 j × 30 visites** : la semaine de la capture de #60 (28 chargements par jour, rétention 7 jours).
+- **30 j × 200 visites** : rétention « Tout », un mois d'usage soutenu.
+- **365 j × 50 visites** : rétention « Tout », un an d'usage modéré.
+
+### Trafic de stockage par opération (2026-12-10, `main` @ `0debb33`)
+
+Ko = 1 024 caractères de JSON.
+
+| Scénario   | Stockage | Flush : lectures | Flush : écritures | Flush : Ko lus | Flush : Ko écrits | Panneau : lectures | Panneau : Ko lus |
+| ---------- | -------: | ---------------: | ----------------: | -------------: | ----------------: | -----------------: | ---------------: |
+| 7 j × 30   |    92 Ko |                2 |                 1 |            183 |                92 |                  2 |              183 |
+| 30 j × 200 | 2 564 Ko |                2 |                 1 |          5 127 |             2 564 |                  2 |            5 127 |
+| 365 j × 50 | 7 883 Ko |                2 |                 1 |         15 766 |             7 883 |                  2 |           15 766 |
+
+Chaque flush lit **deux fois tout l'historique** (l'écriture, puis le badge) et le **réécrit en
+entier** ; le panneau ouvert le relit **deux fois** à chaque écriture. Le coût croît avec
+l'historique, pas avec la visite qui a changé.
+
+### Temps JavaScript par opération (Apple M3, 16 Go, Node 25.2.1, Vitest 4)
+
+| Scénario   | Flush + badge : moyenne |     p99 | Rafraîchissement panneau : moyenne |     p99 |
+| ---------- | ----------------------: | ------: | ---------------------------------: | ------: |
+| 7 j × 30   |                 0,57 ms | 0,76 ms |                            0,47 ms | 0,67 ms |
+| 30 j × 200 |                 15,2 ms | 18,4 ms |                            13,4 ms | 20,1 ms |
+| 365 j × 50 |                 48,6 ms | 56,2 ms |                            41,5 ms | 44,3 ms |
+
+### Ce que ça donne avec 15 onglets ouverts
+
+`src/content/index.ts` envoie un message toutes les 5 s (`FLUSH_INTERVAL_MS`) depuis **chaque**
+onglet, visible ou non, que la mesure ait changé ou non : 15 onglets = **180 flushes par minute**.
+
+| Scénario   |     CPU background / min | CPU panneau ouvert / min | Sérialisé par le background / min | Relu par le panneau / min |
+| ---------- | -----------------------: | -----------------------: | --------------------------------: | ------------------------: |
+| 7 j × 30   | 0,10 s (0,2 % d'un cœur) |                   0,09 s |                             48 Mo |                     32 Mo |
+| 30 j × 200 |            2,7 s (4,6 %) |            2,4 s (4,0 %) |                            1,3 Go |                    0,9 Go |
+| 365 j × 50 |           8,8 s (14,6 %) |           7,5 s (12,4 %) |                            4,1 Go |                    2,7 Go |
+
+S'y ajoutent, non mesurés ici :
+
+- **`storage.onChanged`** porte `oldValue` **et** `newValue` de la clé modifiée : chaque écriture
+  de `sessions` envoie deux copies de tout l'historique à chaque contexte qui écoute (le background,
+  et le panneau ou la barre latérale quand ils sont ouverts).
+- **Réveils du background** : un message toutes les 5 s par onglet garde le service worker
+  Chromium (ou l'event page Firefox) éveillé en permanence.
+- **Écriture disque** du stockage du navigateur, à chaque flush.
+
+## 2. Protocole navigateur
+
+À relever à la main : ni le banc ni la CI ne peuvent lire le CPU d'une extension installée.
+
+Scénario fixe : extension compilée depuis le commit mesuré (`npm run build:firefox` /
+`npm run build:chrome`), 15 onglets ouverts (presse, SPA, vidéo), 1 seul visible, 10 minutes,
+puis la même chose barre latérale / panneau ouverts. Noter la rétention et la taille de
+l'historique (`stored KB` du banc, ou `chrome.storage.local.getBytesInUse`).
+
+| Mesure                        | Outil Firefox                           | Outil Chrome                                           |
+| ----------------------------- | --------------------------------------- | ------------------------------------------------------ |
+| CPU et mémoire de l'extension | `about:processes`, `about:performance`  | Gestionnaire de tâches (Maj+Échap)                     |
+| Profil du background          | Profiler Firefox, thread de l'extension | DevTools du service worker, onglet Performance         |
+| Écritures de stockage / min   | —                                       | DevTools du service worker, `chrome.storage.onChanged` |
+
+### Relevés
+
+| Date      | Navigateur | Commit    | Rétention / historique | Panneau | CPU moyen | CPU pic | Mémoire |
+| --------- | ---------- | --------- | ---------------------- | ------- | --------: | ------: | ------: |
+| à relever | Firefox    | `0debb33` |                        | fermé   |           |         |         |
+| à relever | Firefox    | `0debb33` |                        | ouvert  |           |         |         |
+| à relever | Chrome     | `0debb33` |                        | fermé   |           |         |         |
+| à relever | Chrome     | `0debb33` |                        | ouvert  |           |         |         |

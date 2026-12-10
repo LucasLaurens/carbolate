@@ -96,6 +96,10 @@ src/
 Test doubles live in `test/fakes/` — `FixedClock`, `InMemoryDailyRecordsStorage`. They are
 real implementations of the same interfaces, never configured stubs, and they ship in no bundle.
 
+`npm run bench` runs `src/background/hotPath.bench.ts`: the background's per-message path and
+the panel's re-read, over `SerializingDailyRecordsStorage`, which serialises and counts every
+storage call. Figures and the in-browser protocol live in `docs/performance.md`.
+
 ---
 
 ## Full data flow

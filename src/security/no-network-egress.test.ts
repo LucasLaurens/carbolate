@@ -14,7 +14,8 @@ import { EGRESS_APIS, EXTERNAL_ADDRESS, findEgressOffenders } from "../../test/e
  */
 const DIST = "dist";
 
-const isTestFile = (path: string): boolean => path.includes(".test.");
+// Tests and benches reach no bundle; the dist/ scan below still covers what ships.
+const isTestFile = (path: string): boolean => path.includes(".test.") || path.includes(".bench.");
 
 describe("no network egress", () => {
   it("keeps src/ free of any egress API or external address", () => {
