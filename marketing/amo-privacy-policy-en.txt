@@ -17,7 +17,7 @@ Site access (<all_urls>): to read the load timings each visited page reports. Es
 storage: to write the readings and your settings on the device. unlimitedStorage: to lift the 10 MB cap, so that the “keep everything” window can keep its promise — it grants room, not access. alarms: to run the daily cleanup that applies your retention window. downloads: to write the CSV file when you click Export, never otherwise.
 
 HOW LONG IT IS KEPT
-You choose. Retention defaults to 1 day: each night, past days are deleted. A longer window keeps them that much longer; “keep everything” deletes nothing.
+You choose. Retention defaults to 7 days: older days are deleted automatically. A shorter or longer window keeps them that long; “keep everything” deletes nothing.
 
 HOW TO ERASE IT
 Uninstalling Carbolate removes its local storage with it — the browser handles that, nothing is left behind. To erase without uninstalling, set retention to 1 day or use the browser's own clearing tools.

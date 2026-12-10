@@ -95,6 +95,9 @@
       };
       window.chrome = {
         runtime: { lastError: undefined, sendMessage() {}, onMessage: { addListener() {} } },
+        // The panel reads the browser language for its defaults and asks whether it is the popup.
+        i18n: { getUILanguage: () => "LANG" },
+        extension: { getViews: () => [window] },
         storage: {
           local: {
             get(keys, cb) {

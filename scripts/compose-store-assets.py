@@ -15,9 +15,10 @@ S = sys.argv[1]
 # Top of the second screenshot, in 2x render pixels: the lower half of the domain
 # chart, so the week card reads as the panel's continuation. Re-measure it when
 # the panel above the week card changes height.
-WEEK_CROP_TOP = 980
-# Cut above the footer email, which would otherwise be sliced by the frame.
-FOOTER_CROP = 100
+WEEK_CROP_TOP = 1450
+# Nothing to cut under the export button since the contact link moved to the
+# Privacy tab (v2.1.0).
+FOOTER_CROP = 0
 OUT = pathlib.Path("store-assets")
 CREAM, INK, MUTED, GREEN = (254, 250, 240), (28, 25, 23), (120, 113, 108), (21, 128, 61)
 BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
