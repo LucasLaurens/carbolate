@@ -55,6 +55,8 @@ export type Translations = {
   history: {
     title: string;
     barTooltip: (date: string, grams: string) => string;
+    /** Today's bar is a running total, not a finished day: the tooltip says so. */
+    todayTooltip: (date: string, grams: string) => string;
     noMeasure: (date: string) => string;
     /**
      * A change, never a grade — a seven-day total cannot wear a sobriety badge,

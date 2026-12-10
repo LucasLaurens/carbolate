@@ -17,6 +17,7 @@ export const fr: Translations = {
   history: {
     title: "7 derniers jours",
     barTooltip: (date: string, grams: string) => `${date} : ${grams} g CO₂`,
+    todayTooltip: (date: string, grams: string) => `${date} : ${grams} g CO₂, en cours`,
     noMeasure: (date: string) => `${date} : aucune mesure`,
     versusPreviousWeek: (percent: number) =>
       `${percent > 0 ? "+" : percent < 0 ? "−" : ""}${Math.abs(percent)} % vs. semaine précédente`,

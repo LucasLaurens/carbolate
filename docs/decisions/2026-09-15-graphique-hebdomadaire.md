@@ -25,6 +25,15 @@ storage ne contient qu'un jour. Restaient trois décisions de contenu.
    de sa barre. Trente barres feraient 8 px : c'est un second graphique à concevoir, pas un
    réglage de celui-ci.
 
+4. **Une piste de hauteur fixe, en pixels, pour la barre seule** (ajout du 2026-12-10,
+   [#60](https://github.com/LucasLaurens/carbolate/issues/60)). La colonne empilait valeur,
+   barre et jour, et la barre recevait un pourcentage de la colonne entière : il restait
+   ~52 px sur 80, et flexbox écrasait toute barre au-delà de ~65 %. 69, 74 et 95 g
+   s'affichaient à la même hauteur. Désormais la barre est positionnée en absolu dans une
+   piste de `TRACK_HEIGHT_PX` (56 px), hauteur en pixels ; valeur et jour sont hors piste.
+   Le jour en cours est **hachuré** et son tooltip dit « en cours » : c'est un total partiel,
+   et une couleur de plus se lirait comme un niveau de sobriété.
+
 **Conséquences** :
 
 - `buildWeekBars(records, today, language)` vit dans `src/components/popup/DayView/weekBars.ts`,
