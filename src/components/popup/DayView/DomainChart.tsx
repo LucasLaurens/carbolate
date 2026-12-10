@@ -4,6 +4,7 @@ import type { DailyRecord } from "../../../session/types";
 import type { Language, Translations } from "../../../i18n/types";
 import { formatCo2 } from "../../../i18n/format";
 import { CHART_COLORS, aggregateDomains } from "./utils";
+import { groupDomainSlices } from "./dayDetails";
 
 const TOP_DOMAINS = 5;
 
@@ -12,11 +13,10 @@ const MIN_SLICE_CO2 = 0.001;
 
 type DomainSlice = { domain: string; totalCo2: number };
 
-function selectTopDomains(record: DailyRecord): DomainSlice[] {
-  return aggregateDomains(record.visits)
-    .filter((domain) => Number.isFinite(domain.totalCo2))
-    .sort((a, b) => b.totalCo2 - a.totalCo2)
-    .slice(0, TOP_DOMAINS);
+/** The five heaviest domains, then one "Others" slice so the doughnut adds up to the day. */
+function selectDomainSlices(record: DailyRecord, othersLabel: string): DomainSlice[] {
+  const { top, othersCo2 } = groupDomainSlices(aggregateDomains(record.visits), TOP_DOMAINS);
+  return othersCo2 > 0 ? [...top, { domain: othersLabel, totalCo2: othersCo2 }] : top;
 }
 
 /**
@@ -33,6 +33,7 @@ type DescribeSlice = (slice: DomainSlice) => string;
 function useChart(
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
   record: DailyRecord,
+  othersLabel: string,
   describeSlice: DescribeSlice,
 ) {
   const chartRef = useRef<Chart | null>(null);
@@ -90,21 +91,21 @@ function useChart(
     const chart = chartRef.current;
     if (chart === null) return;
 
-    const slices = selectTopDomains(record);
+    const slices = selectDomainSlices(record, othersLabel);
     slicesRef.current = slices;
     chart.data.labels = slices.map((slice) => slice.domain);
     chart.data.datasets[0].data = slices.map((slice) => Math.max(slice.totalCo2, MIN_SLICE_CO2));
     // "none" — animating a figure that refreshes every few seconds is what made
     // it look like a reload.
     chart.update("none");
-  }, [record]);
+  }, [record, othersLabel]);
 }
 
 type DomainChartProps = { record: DailyRecord; language: Language; t: Translations };
 
 export function DomainChart({ record, language, t }: DomainChartProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  useChart(canvasRef, record, (slice) =>
+  useChart(canvasRef, record, t.chart.others, (slice) =>
     t.chart.sliceTooltip(slice.domain, formatCo2(slice.totalCo2, language)),
   );
 
@@ -116,7 +117,8 @@ export function DomainChart({ record, language, t }: DomainChartProps) {
       >
         {t.chart.title}
       </h2>
-      <div className="h-36 w-full">
+      {/* Room for a three-line legend once "Others" makes six slices, without shrinking the ring. */}
+      <div className="h-40 w-full">
         <canvas
           ref={canvasRef}
           role="img"

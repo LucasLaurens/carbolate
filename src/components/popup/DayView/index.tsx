@@ -65,6 +65,7 @@ export default function DayView({
 
       <StatsGrid
         totalCarbon={shown.record.totalCarbon}
+        visits={shown.record.visits}
         note={shown.isToday ? t.stats.running : t.stats.dayComplete}
         totalMetrics={shown.record.totalMetrics}
         loadCount={loadCount}

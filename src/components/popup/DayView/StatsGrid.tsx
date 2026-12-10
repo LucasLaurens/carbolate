@@ -7,7 +7,8 @@ import {
 } from "./utils";
 import type { StatColor } from "./types";
 import type { CarbonEstimate } from "../../../carbon/types";
-import type { Metrics } from "../../../session/types";
+import type { Metrics, PageVisit } from "../../../session/types";
+import { computeCarbonBreakdown, findHeaviestVisit, splitDuration } from "./dayDetails";
 import type { Language, Translations } from "../../../i18n/types";
 import {
   formatCo2,
@@ -69,6 +70,7 @@ type StatCardProps = {
   /** What `sub2` is measured against, read out and shown on hover. */
   sub2Detail: string;
   scale: React.ReactNode;
+  breakdown: React.ReactNode;
 };
 
 function StatCard({
@@ -81,6 +83,7 @@ function StatCard({
   sub2,
   sub2Detail,
   scale,
+  breakdown,
 }: StatCardProps) {
   const cls = COLOR_CLASSES[color];
   return (
@@ -106,6 +109,7 @@ function StatCard({
       <div className={`text-[10px] font-semibold uppercase tracking-widest mt-2 ${cls.label}`}>
         {label}
       </div>
+      {breakdown}
       {note && <div className="text-[10px] text-stone-500 mt-1.5">{note}</div>}
       {sub && <div className={`text-xs mt-3 font-medium ${cls.label}`}>{sub}</div>}
       {sub2 && (
@@ -113,6 +117,101 @@ function StatCard({
           {sub2}
           <span className="sr-only">{` (${sub2Detail})`}</span>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** Neutral, lightest last: a sobriety colour here would read as a grade on one source. */
+const BREAKDOWN_FILL = { network: "bg-stone-600", device: "bg-stone-400", screen: "bg-stone-300" };
+
+/**
+ * Where the total comes from, under the figure: network, device and screen, the
+ * three sources it is the exact sum of. The legend reads left to right like the
+ * bar, and doubles as its accessible name.
+ */
+function CarbonBreakdownBar({
+  totalCarbon,
+  language,
+  t,
+}: {
+  totalCarbon: CarbonEstimate;
+  language: Language;
+  t: Translations;
+}) {
+  const breakdown = computeCarbonBreakdown(totalCarbon);
+  if (!breakdown.measured) return null;
+
+  const parts = (["network", "device", "screen"] as const).map((source) => ({
+    source,
+    share: breakdown[source],
+  }));
+  const legend = parts
+    .map(({ source, share }) => `${t.breakdown[source]} ${formatPercent(share, language)}`)
+    .join(" · ");
+
+  return (
+    <div className="mt-2.5">
+      <div
+        role="img"
+        aria-label={legend}
+        className="mx-auto flex h-1.5 w-40 overflow-hidden rounded-full"
+      >
+        {parts.map(({ source, share }) => (
+          <span
+            key={source}
+            className={BREAKDOWN_FILL[source]}
+            style={{ width: `${share * 100}%` }}
+          />
+        ))}
+      </div>
+      <div aria-hidden="true" className="text-[10px] text-stone-600 mt-1 tabular-nums">
+        {legend}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Screen time and the heaviest page: both already stored, neither shown before.
+ * The page is the stored URL, which never carries a query string.
+ */
+function DayDetailsCard({
+  visits,
+  visibleDurationSec,
+  language,
+  t,
+}: {
+  visits: readonly PageVisit[];
+  visibleDurationSec: number;
+  language: Language;
+  t: Translations;
+}) {
+  const heaviest = findHeaviestVisit(visits);
+  if (visibleDurationSec <= 0 && !heaviest.found) return null;
+
+  const { hours, minutes } = splitDuration(visibleDurationSec);
+
+  return (
+    <div className="flex flex-col gap-1.5 bg-white border border-stone-200 rounded-xl px-4 py-2.5 text-[11px] text-stone-500">
+      {visibleDurationSec > 0 && (
+        <p className="text-center">
+          <strong className="font-bold text-stone-700 tabular-nums">
+            {t.details.duration(hours, minutes)}
+          </strong>
+          {` ${t.details.screenTime}`}
+        </p>
+      )}
+      {heaviest.found && (
+        <p className="flex items-baseline gap-1.5 min-w-0">
+          <span className="shrink-0">{t.details.heaviestPage}</span>
+          <span className="truncate font-medium text-stone-700" title={heaviest.visit.url}>
+            {heaviest.visit.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+          </span>
+          <span className="shrink-0 ml-auto tabular-nums">
+            {joinUnit(formatCo2(heaviest.visit.carbon.totalCo2, language), "g")}
+          </span>
+        </p>
       )}
     </div>
   );
@@ -230,6 +329,8 @@ function ThirdPartyRow({
 
 type StatsGridProps = {
   totalCarbon: CarbonEstimate;
+  /** The day's visits, for its heaviest page. */
+  visits: readonly PageVisit[];
   /** Under the total: running for today, complete for a past day. */
   note: string;
   totalMetrics: Metrics;
@@ -240,6 +341,7 @@ type StatsGridProps = {
 
 export function StatsGrid({
   totalCarbon,
+  visits,
   note,
   totalMetrics,
   loadCount,
@@ -262,10 +364,17 @@ export function StatsGrid({
           joinUnit(formatInteger(DAILY_BROWSING_REFERENCE_G_CO2, language), "g"),
         )}
         scale={<SobrietyScale level={level.level} language={language} t={t} />}
+        breakdown={<CarbonBreakdownBar totalCarbon={totalCarbon} language={language} t={t} />}
       />
       <MetricsStrip loadCount={loadCount} totalMetrics={totalMetrics} language={language} t={t} />
       <ThirdPartyRow totalMetrics={totalMetrics} language={language} t={t} />
       <AvoidedRow avoidedCo2={totalCarbon.avoidedCo2} language={language} t={t} />
+      <DayDetailsCard
+        visits={visits}
+        visibleDurationSec={totalMetrics.visibleDurationSec}
+        language={language}
+        t={t}
+      />
     </div>
   );
 }

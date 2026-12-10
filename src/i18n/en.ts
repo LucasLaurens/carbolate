@@ -23,6 +23,14 @@ export const en: Translations = {
   chart: {
     title: "Top domains by CO₂",
     sliceTooltip: (domain: string, grams: string) => `${domain}: ${grams}\u00A0g CO₂`,
+    others: "Others",
+  },
+  breakdown: { network: "Network", device: "Device", screen: "Screen" },
+  details: {
+    duration: (hours: number, minutes: number) =>
+      hours > 0 ? `${hours}\u00A0h\u00A0${minutes}\u00A0min` : `${minutes}\u00A0min`,
+    screenTime: "of active screen time",
+    heaviestPage: "Heaviest page",
   },
   history: {
     title: "Last 7 days",
