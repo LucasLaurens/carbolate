@@ -17,7 +17,7 @@ republie d'autres chiffres sans le dire est le dommage crédible d'une ouverture
    proposition passe par une issue triée (`à trier` → `accepté`) avant une PR, revue et fusionnée par
    lui seul. Le circuit est décrit dans `CONTRIBUTING.md`.
 3. **Hooks Git ouverts aux contributeurs.** Ils refusaient toute identité autre que celle du
-   mainteneur. Ils refusent désormais une identité professionnelle (Heyteam) ou d'IA, exigent le nom
+   mainteneur. Ils refusent désormais une identité professionnelle ou d'IA, exigent le nom
    `LucasLaurens` sur l'adresse du mainteneur, et ne retirent que les co-auteurs IA
    (`scripts/check-commit-identity.sh`, `scripts/check-commit-message.sh`, testés par
    `src/security/commit-hooks.test.ts`).
