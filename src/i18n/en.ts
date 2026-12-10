@@ -12,12 +12,14 @@ export const en: Translations = {
     thirdParty: (third: number, total: number) =>
       `${third} of ${total} requests come from third parties`,
     avoided: "avoided by the cache",
+    dayComplete: "Day complete",
   },
   chart: { title: "Top domains by CO₂" },
   history: {
     title: "Last 7 days",
     barTooltip: (date: string, grams: string) => `${date}: ${grams} g CO₂`,
     todayTooltip: (date: string, grams: string) => `${date}: ${grams} g CO₂, in progress`,
+    backToToday: "Back to today",
     noMeasure: (date: string) => `${date}: nothing measured`,
     versusPreviousWeek: (percent: number) =>
       `${percent > 0 ? "+" : percent < 0 ? "−" : ""}${Math.abs(percent)}% vs. previous week`,

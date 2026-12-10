@@ -49,15 +49,18 @@ function describeBar(bar: WeekBar, t: Translations): string {
     : t.history.barTooltip(bar.date, grams);
 }
 
-type Props = { days: readonly DailyRecord[]; today: Date; language: Language; t: Translations };
+type Props = {
+  days: readonly DailyRecord[];
+  today: Date;
+  /** The day the view above shows; its bar is outlined and pressed. */
+  selectedDate: string;
+  onSelect: (date: string) => void;
+  language: Language;
+  t: Translations;
+};
 
-/**
- * The week as seven bars, one per day, under the domain chart.
- *
- * A day with no measurement draws **no bar** and greys its label instead of
- * showing a zero: at this size a zero-height bar and a sober day look alike, and
- * only one of them is a fact. See docs/decisions/2026-09-15-graphique-hebdomadaire.md
- */
+const COLUMN_CLASS = "flex-1 min-w-0 flex flex-col items-center gap-1";
+
 /**
  * One colour per state, never two classes of the same property: Tailwind emits
  * utilities in palette order, so `text-stone-400 text-stone-300` on one element
@@ -73,7 +76,7 @@ function labelClass(bar: { isToday: boolean; measured: boolean }): string {
  * a 320px panel for a single line. Neutral by decision — the arrow carries the
  * direction, and the day's sobriety colour stays the panel's only verdict.
  */
-function WeeklyChangeRow({ days, today, t }: Omit<Props, "language">) {
+function WeeklyChangeRow({ days, today, t }: Pick<Props, "days" | "today" | "t">) {
   const change = computeWeeklyChange(days, today);
   if (!change.comparable) return null;
 
@@ -90,7 +93,49 @@ function WeeklyChangeRow({ days, today, t }: Omit<Props, "language">) {
   );
 }
 
-export function WeekChart({ days, today, language, t }: Props) {
+/** The track, the value above the bar and the weekday under it: the same for a button or an inert day. */
+function BarBody({ bar, isSelected }: { bar: WeekBar; isSelected: boolean }) {
+  return (
+    <>
+      {/* The top padding is the room the tallest bar's value needs. */}
+      <div className="w-full pt-3.5">
+        <div className="relative w-full" style={{ height: TRACK_HEIGHT_PX }}>
+          {bar.measured && (
+            <>
+              <span
+                className="absolute inset-x-0 text-center text-[10px] font-semibold text-stone-600 leading-none tabular-nums"
+                style={{ bottom: computeBarHeightPx(bar.heightPercent) + VALUE_GAP_PX }}
+              >
+                {formatCo2(bar.totalCo2)}
+              </span>
+              <div
+                className={`absolute inset-x-0 bottom-0 rounded-t transition-opacity group-hover:opacity-80 motion-reduce:transition-none ${BAR_CLASS[bar.color]} ${
+                  isSelected ? "outline-2 outline-offset-1 outline-stone-800" : ""
+                }`}
+                style={{
+                  height: `${computeBarHeightPx(bar.heightPercent)}px`,
+                  ...(bar.isToday ? IN_PROGRESS_STYLE : {}),
+                }}
+              />
+            </>
+          )}
+        </div>
+      </div>
+      <span className={`text-[10px] leading-none ${labelClass(bar)}`}>{bar.label}</span>
+    </>
+  );
+}
+
+/**
+ * The week as seven bars, one per day, under the domain chart. A measured day is
+ * a button that shows its record in the view above.
+ *
+ * A day with no measurement draws **no bar**, greys its label and is not a
+ * button: there is no record to show, and a zero-height bar and a sober day look
+ * alike while only one of them is a fact.
+ * See docs/decisions/2026-09-15-graphique-hebdomadaire.md
+ */
+export function WeekChart({ days, today, selectedDate, onSelect, language, t }: Props) {
   const bars = buildWeekBars(days, today, language);
 
   return (
@@ -101,40 +146,32 @@ export function WeekChart({ days, today, language, t }: Props) {
       <div className="flex justify-between gap-1">
         {bars.map((bar) => {
           const name = describeBar(bar, t);
+          const isSelected = bar.date === selectedDate;
+          if (!bar.measured) {
+            return (
+              <div
+                key={bar.date}
+                role="img"
+                aria-label={name}
+                title={name}
+                className={COLUMN_CLASS}
+              >
+                <BarBody bar={bar} isSelected={false} />
+              </div>
+            );
+          }
           return (
-            <div
+            <button
               key={bar.date}
-              role="img"
+              type="button"
+              aria-pressed={isSelected}
               aria-label={name}
               title={name}
-              className="flex-1 min-w-0 flex flex-col items-center gap-1"
+              onClick={() => onSelect(bar.date)}
+              className={`${COLUMN_CLASS} group cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2`}
             >
-              {/* The top padding is the room the tallest bar's value needs. */}
-              <div className="w-full pt-3.5">
-                <div className="relative w-full" style={{ height: TRACK_HEIGHT_PX }}>
-                  {bar.measured && (
-                    <>
-                      <span
-                        className="absolute inset-x-0 text-center text-[10px] font-semibold text-stone-600 leading-none tabular-nums"
-                        style={{ bottom: computeBarHeightPx(bar.heightPercent) + VALUE_GAP_PX }}
-                      >
-                        {formatCo2(bar.totalCo2)}
-                      </span>
-                      <div
-                        className={`absolute inset-x-0 bottom-0 rounded-t ${BAR_CLASS[bar.color]} ${
-                          bar.isToday ? "outline-2 outline-offset-1 outline-stone-800" : ""
-                        }`}
-                        style={{
-                          height: `${computeBarHeightPx(bar.heightPercent)}px`,
-                          ...(bar.isToday ? IN_PROGRESS_STYLE : {}),
-                        }}
-                      />
-                    </>
-                  )}
-                </div>
-              </div>
-              <span className={`text-[10px] leading-none ${labelClass(bar)}`}>{bar.label}</span>
-            </div>
+              <BarBody bar={bar} isSelected={isSelected} />
+            </button>
           );
         })}
       </div>

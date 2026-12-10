@@ -33,6 +33,8 @@ export type Translations = {
      */
     pageLoads: string;
     avoided: string;
+    /** Under a past day's total, in place of the running-total note: that day no longer moves. */
+    dayComplete: string;
     /**
      * A count of requests, never a share of bytes: ~75 % of third-party requests
      * report a size of zero, so a byte share would under-report the most opaque
@@ -57,6 +59,7 @@ export type Translations = {
     barTooltip: (date: string, grams: string) => string;
     /** Today's bar is a running total, not a finished day: the tooltip says so. */
     todayTooltip: (date: string, grams: string) => string;
+    backToToday: string;
     noMeasure: (date: string) => string;
     /**
      * A change, never a grade — a seven-day total cannot wear a sobriety badge,
