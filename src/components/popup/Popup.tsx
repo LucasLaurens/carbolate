@@ -10,7 +10,8 @@ import type { PreferencesStorage } from "../../storage/types";
 import type { Clock } from "../../utils/clock";
 import { exportToCSV } from "../../utils/csv";
 import { RateLimiter } from "../../security/RateLimiter";
-import { hasDayChange } from "../../storage/StorageKey";
+import { hasDayChange, toDayKey } from "../../storage/StorageKey";
+import { applyDayChanges } from "../../storage/dayChanges";
 import DayView from "./DayView";
 import PrivacyView from "./PrivacyView";
 import SettingsView from "./SettingsView";
@@ -47,7 +48,6 @@ type State = {
 
 export default class Popup extends Component<Props, State> {
   private readonly rateLimiter = new RateLimiter(this.props.clock);
-  private isReading = false;
 
   state: State = {
     view: "day",
@@ -76,9 +76,10 @@ export default class Popup extends Component<Props, State> {
 
   /**
    * The panel follows storage instead of being refreshed by hand: a living visit
-   * writes every few seconds while the user keeps browsing, and a snapshot taken
-   * at open would be stale before it was read. Preferences are ignored here —
-   * the panel is the only writer of those, and it already holds them.
+   * writes while the user keeps browsing, and a snapshot taken at open would be
+   * stale before it was read. The event carries the day each write stored, so it
+   * is applied as is: no read, and no event lost to a read still in flight.
+   * Preferences are ignored here — the panel is their only writer and holds them.
    */
   private readonly onStorageChanged = (
     changes: Record<string, chrome.storage.StorageChange>,
@@ -86,8 +87,17 @@ export default class Popup extends Component<Props, State> {
   ): void => {
     if (areaName !== "local") return;
     if (!hasDayChange(changes)) return;
-    void this.readRecords();
+    this.setState(({ days }) => {
+      const next = applyDayChanges(days, changes);
+      return { days: next, record: this.findTodayRecord(next) };
+    });
   };
+
+  /** O(n), n = days held. */
+  private findTodayRecord(days: readonly DailyRecord[]): DailyRecord {
+    const date = this.props.clock.readDailyDate();
+    return days.find((record) => record.date === date) ?? createEmptyDailyRecord(date);
+  }
 
   loadPreferences = async () => {
     try {
@@ -138,23 +148,23 @@ export default class Popup extends Component<Props, State> {
     }
   };
 
-  /**
-   * The guard is a field, not state: `setState` is asynchronous, so two storage
-   * events in the same tick would both have read `false` and both have fetched.
-   */
+  /** Once, at open: today is one of the days, so one read serves both. */
   readRecords = async () => {
-    if (this.isReading) return;
-    this.isReading = true;
     try {
-      const [record, days] = await Promise.all([
-        this.props.store.getDailyRecord(),
-        this.props.store.getAllDays(),
-      ]);
-      this.setState({ record, days });
+      const stored = await this.props.store.getAllDays();
+      this.setState(({ days: reportedMeanwhile }) => {
+        // A day a write reported while this read was in flight is newer than the read.
+        const days = applyDayChanges(
+          stored,
+          Object.fromEntries(
+            reportedMeanwhile.map((day) => [toDayKey(day.date), { newValue: day }]),
+          ),
+        );
+        return { days, record: this.findTodayRecord(days) };
+      });
     } catch (e) {
       console.error("Failed to load record", e);
     } finally {
-      this.isReading = false;
       this.setState({ hasLoaded: true });
     }
   };

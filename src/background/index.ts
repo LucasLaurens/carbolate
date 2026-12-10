@@ -9,7 +9,7 @@ import { ChromeStorage } from "../storage/ChromeStorage";
 import { StorageKey } from "../storage/StorageKey";
 import { SystemClock } from "../utils/clock";
 import { exportToCSV } from "../utils/csv";
-import { refreshBadge } from "./badge";
+import { createDedupedBadgeSurface, refreshBadge } from "./badge";
 import type { BadgeSurface } from "./badge";
 import { runResetCycle } from "./resetCycle";
 
@@ -32,11 +32,11 @@ const migration = store
   .migrateLegacyRecords()
   .catch((error: unknown) => console.error("Carbolate: migrating stored days failed", error));
 
-const badge: BadgeSurface = {
+const badge: BadgeSurface = createDedupedBadgeSurface({
   setText: (text) => void chrome.action.setBadgeText({ text }),
   setBackgroundColor: (color) => void chrome.action.setBadgeBackgroundColor({ color }),
   setTitle: (title) => void chrome.action.setTitle({ title }),
-};
+});
 
 /**
  * Runs a listener's asynchronous work with a failure path.

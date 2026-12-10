@@ -319,7 +319,7 @@ User clicks the Carbolate icon
   → App.tsx builds the clock and the store, passes them to Popup as props
   → Popup mounted (componentDidMount)
     → loadPreferences() → storage.getPreferences()
-    → readRecords() → store.getDailyRecord() + store.getAllDays(), in parallel
+    → readRecords() → store.getAllDays(), once; today is found among the days
       (normalised through session/legacy.ts, so a day written by an older
        version carries today's shape; the neutral record if nothing was
        measured today — never null)
@@ -328,10 +328,11 @@ User clicks the Carbolate icon
     once more than one day is stored
 
 While the panel stays open
-  → a living visit writes `sessions` every few seconds
-  → onStorageChanged (SESSIONS only — the panel is the sole writer of preferences)
-    → readRecords() → setState({ record, days }), in place: only the first
-      read dims the view, a refresh every few seconds must not flicker
+  → a living visit writes its `day:` key
+  → onStorageChanged (day keys only — the panel is the sole writer of preferences)
+    → applyDayChanges(days, changes): the day each write stored comes with the
+      event, a removed one is dropped; no storage read, and no event lost to a
+      read in flight. setState in place: only the first read dims the view
 ```
 
 ### Manual export

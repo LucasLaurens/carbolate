@@ -97,7 +97,7 @@ Test doubles live in `test/fakes/` — `FixedClock`, `InMemoryDailyRecordsStorag
 real implementations of the same interfaces, never configured stubs, and they ship in no bundle.
 
 `npm run bench` runs `src/background/hotPath.bench.ts`: the background's per-message path and
-the panel's re-read, over `SerializingDailyRecordsStorage`, which serialises and counts every
+the panel's answer to a write, over `SerializingDailyRecordsStorage`, which serialises and counts every
 storage call. Figures and the in-browser protocol live in `docs/performance.md`.
 
 ---
@@ -189,7 +189,8 @@ storage call. Figures and the in-browser protocol live in `docs/performance.md`.
 │  store, passes them in as props.                            │
 │  Popup receives a DailyRecordReader — it cannot write a     │
 │  measurement even by accident.                              │
-│  componentDidMount → getDailyRecord() + getAllDays()        │
+│  componentDidMount → getAllDays() once, today derived       │
+│  storage.onChanged → applyDayChanges(), no read             │
 │                     → DayView (today, and the week section) │
 └─────────────────────────────────────────────────────────────┘
 ```

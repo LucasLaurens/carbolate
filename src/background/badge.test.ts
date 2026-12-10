@@ -3,6 +3,7 @@ import {
   formatBadgeText,
   resolveBadgeColor,
   refreshBadge,
+  createDedupedBadgeSurface,
   EMPTY_BADGE_COLOR,
   SOBRIETY_HEX,
 } from "./badge";
@@ -159,5 +160,50 @@ describe("refreshBadge", () => {
     // Assert
     expect(badge.text).toBe("<1");
     expect(badge.title).toBe("Carbolate — 0.42 g today · Sober");
+  });
+
+  /** Counts what reaches the browser: every call is one `chrome.action` round-trip. */
+  class CountingBadge implements BadgeSurface {
+    calls = 0;
+    setText = (): void => {
+      this.calls++;
+    };
+    setBackgroundColor = (): void => {
+      this.calls++;
+    };
+    setTitle = (): void => {
+      this.calls++;
+    };
+  }
+
+  it("repaints nothing when the day's figure did not move", async () => {
+    // Arrange
+    const store = storeOf(new InMemoryDailyRecordsStorage());
+    await store.recordPageVisit(measuredVisit(40));
+    const browser = new CountingBadge();
+    const badge = createDedupedBadgeSurface(browser);
+    await refreshBadge(store, badge, en);
+
+    // Act — a flush that changed nothing the badge shows
+    await refreshBadge(store, badge, en);
+
+    // Assert — three calls for the first paint, none for the second
+    expect(browser.calls).toBe(3);
+  });
+
+  it("repaints what changed, and only that", async () => {
+    // Arrange
+    const store = storeOf(new InMemoryDailyRecordsStorage());
+    await store.recordPageVisit(measuredVisit(40));
+    const browser = new CountingBadge();
+    const badge = createDedupedBadgeSurface(browser);
+    await refreshBadge(store, badge, en);
+
+    // Act — 40 g to 45 g: new text and tooltip, same sober colour
+    await store.recordPageVisit(measuredVisit(45));
+    await refreshBadge(store, badge, en);
+
+    // Assert
+    expect(browser.calls).toBe(3 + 2);
   });
 });
