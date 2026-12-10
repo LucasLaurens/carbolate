@@ -2,6 +2,7 @@ import type { DailyRecord } from "../../../session/types";
 import type { Language, Translations } from "../../../i18n/types";
 import type { SobrietyColor } from "../../../carbon/sobriety";
 import { buildWeekBars } from "./weekBars";
+import type { WeekBar } from "./weekBars";
 import { computeWeeklyChange } from "./weeklyChange";
 import { formatCo2 } from "./utils";
 
@@ -17,7 +18,36 @@ const BAR_CLASS: Record<SobrietyColor, string> = {
   red: "bg-red-500",
 };
 
-const COLUMN_HEIGHT = "h-20";
+/**
+ * The only box a bar's percentage refers to. The value above the bar and the day
+ * under it sit outside, so no label can eat into a bar's height: in #60 the
+ * column held all three, flexbox shrank every bar taller than the room left by
+ * the labels, and 69, 74 and 95 g were drawn the same height.
+ */
+export const TRACK_HEIGHT_PX = 56;
+
+const VALUE_GAP_PX = 4;
+
+/**
+ * Today is still counting. Stripes say "so far" without a second colour, which
+ * in this panel would read as a sobriety grade.
+ */
+const IN_PROGRESS_STYLE = {
+  backgroundImage:
+    "repeating-linear-gradient(135deg, rgb(255 255 255 / 0.4) 0 3px, transparent 3px 6px)",
+};
+
+/** O(1). Pixels, not a CSS percentage: the height no longer depends on what else sits in the column. */
+const computeBarHeightPx = (heightPercent: number): number =>
+  Math.round((heightPercent / 100) * TRACK_HEIGHT_PX);
+
+function describeBar(bar: WeekBar, t: Translations): string {
+  if (!bar.measured) return t.history.noMeasure(bar.date);
+  const grams = formatCo2(bar.totalCo2);
+  return bar.isToday
+    ? t.history.todayTooltip(bar.date, grams)
+    : t.history.barTooltip(bar.date, grams);
+}
 
 type Props = { days: readonly DailyRecord[]; today: Date; language: Language; t: Translations };
 
@@ -68,32 +98,41 @@ export function WeekChart({ days, today, language, t }: Props) {
       <h2 className="text-[10px] font-semibold text-stone-500 uppercase tracking-widest mb-3">
         {t.history.title}
       </h2>
-      <div className={`flex items-end justify-between gap-1 ${COLUMN_HEIGHT}`}>
+      <div className="flex justify-between gap-1">
         {bars.map((bar) => {
-          const name = bar.measured
-            ? t.history.barTooltip(bar.date, formatCo2(bar.totalCo2))
-            : t.history.noMeasure(bar.date);
+          const name = describeBar(bar, t);
           return (
             <div
               key={bar.date}
               role="img"
               aria-label={name}
               title={name}
-              className="flex-1 flex flex-col items-center justify-end gap-1 h-full"
+              className="flex-1 min-w-0 flex flex-col items-center gap-1"
             >
-              {bar.measured && (
-                <>
-                  <span className="text-[10px] font-semibold text-stone-600 leading-none tabular-nums">
-                    {formatCo2(bar.totalCo2)}
-                  </span>
-                  <div
-                    className={`w-full rounded-t ${BAR_CLASS[bar.color]} ${
-                      bar.isToday ? "outline-2 outline-offset-1 outline-stone-800" : ""
-                    }`}
-                    style={{ height: `${bar.heightPercent}%` }}
-                  />
-                </>
-              )}
+              {/* The top padding is the room the tallest bar's value needs. */}
+              <div className="w-full pt-3.5">
+                <div className="relative w-full" style={{ height: TRACK_HEIGHT_PX }}>
+                  {bar.measured && (
+                    <>
+                      <span
+                        className="absolute inset-x-0 text-center text-[10px] font-semibold text-stone-600 leading-none tabular-nums"
+                        style={{ bottom: computeBarHeightPx(bar.heightPercent) + VALUE_GAP_PX }}
+                      >
+                        {formatCo2(bar.totalCo2)}
+                      </span>
+                      <div
+                        className={`absolute inset-x-0 bottom-0 rounded-t ${BAR_CLASS[bar.color]} ${
+                          bar.isToday ? "outline-2 outline-offset-1 outline-stone-800" : ""
+                        }`}
+                        style={{
+                          height: `${computeBarHeightPx(bar.heightPercent)}px`,
+                          ...(bar.isToday ? IN_PROGRESS_STYLE : {}),
+                        }}
+                      />
+                    </>
+                  )}
+                </div>
+              </div>
               <span className={`text-[10px] leading-none ${labelClass(bar)}`}>{bar.label}</span>
             </div>
           );
