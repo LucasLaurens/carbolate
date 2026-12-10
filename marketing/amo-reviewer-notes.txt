@@ -1,5 +1,5 @@
 BUILD
-The add-on is bundled with Vite. carbolate-sources.zip is a git archive of the tagged commit v2.1.0.
+The add-on is bundled with Vite. carbolate-sources.zip is a git archive of the tagged commit v2.1.1. The sources are licensed under GPL-3.0 (LICENSE).
 
 Environment used: macOS, Node.js 25.2.1, npm 11.6.2 (CI builds the same commit on Ubuntu with Node 25).
 
