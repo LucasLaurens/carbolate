@@ -41,7 +41,7 @@ export const PRIVACY_CONTACT = "lucas.laurens@proton.me";
 
 const en: PrivacyPolicy = {
   title: "Privacy Policy",
-  effective: "Effective 25 October 2026",
+  effective: "Effective 10 December 2026",
   sections: [
     {
       heading: "In one sentence",
@@ -109,7 +109,7 @@ const en: PrivacyPolicy = {
 
 const fr: PrivacyPolicy = {
   title: "Politique de confidentialité",
-  effective: "En vigueur le 25 octobre 2026",
+  effective: "En vigueur le 10 décembre 2026",
   sections: [
     {
       heading: "En une phrase",
