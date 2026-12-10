@@ -71,6 +71,34 @@ export type BadgeSurface = {
   setTitle: (title: string) => void;
 };
 
+/**
+ * A surface that forwards only what changed since its last paint. Each call is a
+ * `chrome.action` round-trip, and most flushes leave the badge's text, colour and
+ * tooltip as they were. Lives as long as the background; a new one paints once.
+ *
+ * O(1) per call.
+ */
+export function createDedupedBadgeSurface(surface: BadgeSurface): BadgeSurface {
+  const painted = { text: "", backgroundColor: "", title: "" };
+  return {
+    setText: (text) => {
+      if (text === painted.text) return;
+      painted.text = text;
+      surface.setText(text);
+    },
+    setBackgroundColor: (color) => {
+      if (color === painted.backgroundColor) return;
+      painted.backgroundColor = color;
+      surface.setBackgroundColor(color);
+    },
+    setTitle: (title) => {
+      if (title === painted.title) return;
+      painted.title = title;
+      surface.setTitle(title);
+    },
+  };
+}
+
 /** Two decimals under a gram, whole grams above — the badge has no room for either. */
 function formatTooltipGrams(totalCo2: number): string {
   return totalCo2 < 1 ? totalCo2.toFixed(2) : String(Math.round(totalCo2));

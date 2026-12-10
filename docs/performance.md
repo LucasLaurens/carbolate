@@ -117,6 +117,24 @@ Cumulé avec #63 (17,5 messages par minute pour 15 onglets) :
 Panneau ouvert, par écriture : 0,26 / 6,5 / 19,8 ms (contre 0,47 / 13,4 / 41,5 ms), toujours
 dominé par la relecture complète de `getAllDays`.
 
+### Après #65 : panneau sans relecture, badge dédupliqué, Chart.js ciblé
+
+Panneau ouvert, une écriture n'est plus suivie d'aucune lecture : le jour arrive avec
+`storage.onChanged` et `applyDayChanges` l'applique (banc : « panel: apply a write »).
+
+| Scénario   | Panneau / écriture, référence | après #64 | après #65 | Lectures / écriture |
+| ---------- | ----------------------------: | --------: | --------: | ------------------- |
+| 7 j × 30   |                       0,47 ms |   0,26 ms |  0,004 ms | 2 → 0               |
+| 30 j × 200 |                       13,4 ms |    6,5 ms |   0,03 ms | 2 → 0               |
+| 365 j × 50 |                       41,5 ms |   19,8 ms |   0,03 ms | 2 → 0               |
+
+Hors rendu React, identique avant et après. Le badge n'appelle plus `chrome.action` quand texte,
+couleur et titre n'ont pas changé.
+
+| Bundle          |                  Avant |                  Après |
+| --------------- | ---------------------: | ---------------------: |
+| `side_panel.js` | 387 Ko (gzip 130,5 Ko) | 325 Ko (gzip 109,8 Ko) |
+
 ## 2. Protocole navigateur
 
 À relever à la main : ni le banc ni la CI ne peuvent lire le CPU d'une extension installée.

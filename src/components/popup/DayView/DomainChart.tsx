@@ -1,10 +1,13 @@
 import { useEffect, useRef } from "react";
-import Chart from "chart.js/auto";
+import { ArcElement, Chart, DoughnutController, Legend, Tooltip } from "chart.js";
 import type { DailyRecord } from "../../../session/types";
 import type { Language, Translations } from "../../../i18n/types";
 import { formatCo2 } from "../../../i18n/format";
 import { CHART_COLORS, aggregateDomains } from "./utils";
 import { groupDomainSlices } from "./dayDetails";
+
+// What a doughnut with its legend and tooltip needs; `chart.js/auto` registered every chart type.
+Chart.register(DoughnutController, ArcElement, Legend, Tooltip);
 
 const TOP_DOMAINS = 5;
 

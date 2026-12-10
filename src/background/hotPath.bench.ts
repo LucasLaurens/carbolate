@@ -6,6 +6,8 @@ import { createMetricsStore } from "../session/store";
 import type { DailyRecordsStore, MetricsStore } from "../session/types";
 import { getTranslations } from "../i18n";
 import { VisitAccumulator } from "../content/VisitAccumulator";
+import { applyDayChanges } from "../storage/dayChanges";
+import { toDayKey } from "../storage/StorageKey";
 import { refreshBadge } from "./badge";
 import type { BadgeSurface } from "./badge";
 import { FixedClock } from "../../test/fakes/FixedClock";
@@ -15,7 +17,7 @@ import { SerializingDailyRecordsStorage } from "../../test/fakes/SerializingDail
 /**
  * The background's hot path, as `background/index.ts` runs it for every
  * `page_metrics` message: record the visit, then repaint the badge. And the
- * panel's answer to the write that follows: re-read today and every day.
+ * panel's answer to the write that follows: apply the day storage.onChanged carries.
  *
  * Baseline for #62. Run with `npm run bench`; docs/performance.md keeps the
  * figures and the protocol.
@@ -88,6 +90,9 @@ async function createHarness(scenario: Scenario): Promise<Harness> {
   const store = createMetricsStore(storage, new FixedClock(TODAY));
   const intake = new MetricsIntake(store, new CarbonCalculator());
   let visibleMs = 30_000;
+  // The panel reads every day once, at open; each write then reaches it through storage.onChanged.
+  let panelDays = await store.getAllDays();
+  const writtenToday = panelDays.find((record) => record.date === TODAY)!;
 
   return {
     storage,
@@ -99,7 +104,7 @@ async function createHarness(scenario: Scenario): Promise<Harness> {
       await refreshBadge(store, silentBadge, translations);
     },
     refreshPanel: async () => {
-      await Promise.all([store.getDailyRecord(), store.getAllDays()]);
+      panelDays = applyDayChanges(panelDays, { [toDayKey(TODAY)]: { newValue: writtenToday } });
     },
   };
 }
@@ -170,6 +175,6 @@ for (const scenario of SCENARIOS) {
   const harness = harnesses.get(scenario.name)!;
   describe(scenario.name, () => {
     bench("background: record a flush + repaint the badge", harness.flush, { time: 1_000 });
-    bench("panel: refresh after a write", harness.refreshPanel, { time: 1_000 });
+    bench("panel: apply a write from storage.onChanged", harness.refreshPanel, { time: 1_000 });
   });
 }
